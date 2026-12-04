@@ -2,6 +2,8 @@
 
 [Play Towline](https://ryambriel.github.io/towline-play/)
 
-Tow salvage back to the dock before the clock runs out. Works with keyboard or touch in a browser.
+![Cover art for Towline](thumbnail.webp)
 
-This repository contains only the static browser build served by GitHub Pages. The development repository stays private.
+Steer a tug, tow salvage and get back before the tide turns.
+
+This repository contains the browser build served by GitHub Pages. The development repository is private.

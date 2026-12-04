@@ -3,11 +3,16 @@
 const T=window.Towline, {W,H,ROUND,ROCKS,DOCK}=T, $=id=>document.getElementById(id), canvas=$('water'), ctx=canvas.getContext('2d');
 const art=document.createElement('canvas'), paper=art.getContext('2d');
 art.width=W; art.height=H;
-const narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
-let viewW=W, cameraX=0;
-function resizeView(){viewW=narrow.matches?550:W;cameraX=0;canvas.width=viewW*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);}
+let viewW=W,viewH=H,cameraX=0,cameraY=0;
+function resizeView(){
+ const box=canvas.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height);
+ const scale=Math.max(w/W,h/H),dpr=Math.min(2,window.devicePixelRatio||1);
+ viewW=w/scale;viewH=h/scale;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ ctx.setTransform(canvas.width/viewW,0,0,canvas.height/viewH,0,0);
+}
 resizeView();
-narrow.addEventListener('change',resizeView);
+new ResizeObserver(resizeView).observe(canvas);
 const cream='#fce9b4',foam='#a5c3a3',rust='#ec8652',shadow='#1b3532',water='#164c4b';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const storeKey='towline-gale-point-v1';
@@ -156,19 +161,21 @@ function tug(o,s){
  c.restore();
 }
 function overview(c,s) {
- const x=viewW-143,y=10,w=131,h=99,m=9,kx=(w-2*m)/W,ky=(h-2*m)/H;
+ const w=Math.min(92,viewW*.23),h=w*.75,x=viewW-w-8,y=Math.min(viewH*.27,94),m=5,kx=(w-2*m)/W,ky=(h-2*m)/H;
  c.fillStyle='#103937';c.fillRect(x,y,w,h);c.strokeStyle='#92aa8d';c.lineWidth=1.5;c.strokeRect(x,y,w,h);
  const mapX=v=>x+m+v*kx,mapY=v=>y+m+v*ky;
  for(const [a,b,r] of ROCKS)ellipse(c,mapX(a),mapY(b),r*kx,r*ky,'#6f826c');
  ellipse(c,mapX(DOCK.x),mapY(DOCK.y),DOCK.r*kx,DOCK.r*ky,null,'#f2d598',1.5);
- c.strokeStyle='#e9e0a64d';c.strokeRect(mapX(cameraX),mapY(0),viewW*kx,H*ky);
+ c.strokeStyle='#e9e0a64d';c.strokeRect(mapX(cameraX),mapY(cameraY),viewW*kx,viewH*ky);
  ellipse(c,mapX(s.b.x),mapY(s.b.y),3.8,3.8,rust,'#ffe3a4');
 }
 function paint(s,now){
  const c=ctx;
  const destination=Math.max(0,Math.min(W-viewW,s.b.x-viewW*.5));
  cameraX=viewW===W?0:reduced.matches?destination:cameraX+(destination-cameraX)*.16;
- c.save();c.translate(-cameraX,0); c.drawImage(art,0,0);
+ const targetY=Math.max(0,Math.min(H-viewH,s.b.y-viewH*.53));
+ cameraY=reduced.matches?targetY:cameraY+(targetY-cameraY)*.16;
+ c.save();c.translate(-cameraX,-cameraY); c.drawImage(art,0,0);
  if(!reduced.matches){
   c.save(); c.globalAlpha=.22;c.strokeStyle='#c4d6b6';c.lineWidth=1;
   for(let i=0;i<26;i++){const x=((i*179+now*10)%(W+28))-14,y=(i*147.3)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x+8,y-1.3);c.lineTo(x+19,y-1);c.stroke();}c.restore();
@@ -185,11 +192,11 @@ function paint(s,now){
    if(nearest)ellipse(c,nearest.x,nearest.y,19,16,null,'#f5d48d',1.7);
  }
  if(cursor&&cursor.mode==='chart'&&s.phase==='run'){
-   const x=cursor.x+cameraX,y=cursor.y,d=Math.hypot(x-s.b.x,y-s.b.y);
+   const x=cursor.x+cameraX,y=cursor.y+cameraY,d=Math.hypot(x-s.b.x,y-s.b.y);
    if(d>36){ellipse(c,x,y,7,7,null,'#fae6b286',1.7);line(c,[[x-11,y],[x-6,y]],'#fae6b286',1);line(c,[[x+6,y],[x+11,y]],'#fae6b286',1);}
  }
  c.restore();
- if(viewW<W&&s.phase==='run')overview(c,s);
+ if((viewW<W-2||viewH<H-2)&&s.phase==='run')overview(c,s);
 }
 let s=T.newRun(), keys=new Set(), cursor=null, braking=false, noticeUntil=0, result=false;
 let oldTime=performance.now(), acc=0, uiAt=0, now=0;
@@ -197,7 +204,7 @@ const STOP=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS',
 const input=()=>{
  let x=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
  let y=(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
- if(cursor){if(cursor.mode==='chart'){x=(cursor.x+cameraX-s.b.x)/40;y=(cursor.y-s.b.y)/40;}else {x=cursor.x;y=cursor.y;}}
+ if(cursor){if(cursor.mode==='chart'){x=(cursor.x+cameraX-s.b.x)/40;y=(cursor.y+cameraY-s.b.y)/40;}else {x=cursor.x;y=cursor.y;}}
  return {x,y,brake:braking||keys.has('Space')};
 };
 function show(text,seconds=2.8){
@@ -205,7 +212,7 @@ function show(text,seconds=2.8){
 }
 function begin(){
  if(s.phase==='run')return;
- s=T.newRun();T.start(s);result=false;cursor=null;braking=false;acc=0;keys.clear();resetThumb();
+ document.body.dataset.voyage='active';s=T.newRun();T.start(s);result=false;cursor=null;braking=false;acc=0;keys.clear();resetThumb();
  $('sheet').hidden=true;
  show('Hook the first crate just off West Dock.',4);
  update();sound(285,.19);
@@ -216,7 +223,7 @@ function bank(){
  events();update();
 }
 function resultSheet(){
- if(result)return; result=true;
+ if(result)return; result=true;document.body.dataset.voyage='result';
  $('chartNotice').hidden=true;
  if(s.score>record){record=s.score;save();}
  const last=s.reason==='bank';
@@ -251,8 +258,8 @@ function update(){
  if(s.phase==='run'&&now>noticeUntil)$('chartNotice').hidden=true;
 }
 function pos(e){
- const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/viewW,rect.height/H);
- return {x:(e.clientX-rect.left-(rect.width-viewW*scale)/2)/scale,y:(e.clientY-rect.top-(rect.height-H*scale)/2)/scale};
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*viewW/r.width,y:(e.clientY-r.top)*viewH/r.height};
 }
 function setThumb(x,y){$('thumb').style.transform='translate(-50%,-50%) translate('+Math.round(x)+'px,'+Math.round(y)+'px)';}
 function resetThumb(){setThumb(0,0);}
@@ -276,6 +283,10 @@ $('brake').addEventListener('pointerdown',e=>{e.preventDefault();braking=true;$(
 for(const e of ['pointerup','pointercancel','lostpointercapture'])$('brake').addEventListener(e,()=>{braking=false;});
 $('brake').addEventListener('keydown',e=>{if(e.key==='Enter')braking=true;});$('brake').addEventListener('keyup',e=>{if(e.key==='Enter')braking=false;});
 $('launch').addEventListener('click',begin);
+const full=$('full');if(!document.fullscreenEnabled)full.hidden=true;
+full.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{});});
+document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Window':'Full screen';});
+
 $('bank').addEventListener('click',bank);
 function toggle(){muted=!muted;save();soundLabel();if(!muted)sound(320,.2,true);}
 function soundLabel(){$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');}

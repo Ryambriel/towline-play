@@ -6,15 +6,16 @@
 <meta name="theme-color" content="#103f3e">
 <meta name="description" content="Take the tug out, tow what you can, and make it back before the tide turns.">
 <title>Towline · Harbour Salvage</title>
-<link rel="stylesheet" href="towline.css">
+<link rel="stylesheet" href="towline.css?v=bridge-2">
 <script defer src="engine.js?v=dock-bearing-1"></script>
-<script defer src="play.js?v=dock-bearing-1"></script>
+<script defer src="play.js?v=bridge-2"></script>
 </head>
 <body>
 <main id="game">
 <header class="mast">
-  <div class="brand"><a href="https://github.com/Ryambriel/towline-play">GitHub</a><h1>Towline</h1></div>
+  <div class="brand"><a href="https://github.com/Ryambriel/towline-play" aria-label="Open GitHub repository" class="return"><span>GITHUB</span></a><h1>Towline</h1></div>
   <div class="records"><span>DOCK RECORD</span><strong id="record">$0</strong></div>
+  <button class="quiet" id="full" type="button">Full screen</button>
   <button class="quiet" id="sound" aria-label="Turn sound on" type="button">Sound off</button>
 </header>
 <div class="hud" aria-label="Run status">
@@ -26,8 +27,8 @@
 <section class="chart" aria-label="Harbour chart">
   <canvas id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and Enter to bank your tow at the dock."></canvas>
   <div id="sheet" class="sheet">
-    <span id="sheetKicker" class="sheet-kicker">GALE POINT SALVAGE CO.</span>
-    <h2 id="sheetTitle">The last tide</h2>
+    <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
+    <h2 id="sheetTitle">Towline</h2>
     <p id="sheetCopy">Sail past salvage to hook it. Follow the dock arrow home and bank your tow inside the dashed circle before the tide turns. Every extra piece slows you down.</p>
     <button type="button" class="primary" id="launch">Cast off</button>
   </div>
