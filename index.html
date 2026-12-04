@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline.css?v=full-restart-1">
-<script defer src="engine-bell-pair-1.js"></script>
-<script defer src="play-bell-pair-1.js"></script>
+<link rel="stylesheet" href="towline-boat-shed-1.css">
+<script defer src="engine-boat-shed-1.js"></script>
+<script defer src="play-boat-shed-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -34,8 +34,10 @@
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
     <p id="sheetCopy">Sail past salvage to hook it. Follow the dock arrow home and bank your tow inside the dashed circle before the tide turns. Give your tow room on turns. Optional job: bring back both brass bells for an extra $45.</p>
+    <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
     <div class="sheet-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
+      <button type="button" class="quiet" id="shed" aria-haspopup="dialog">Boat shed</button>
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
     </div>
   </div>
@@ -48,10 +50,33 @@
 </section>
 <footer class="foot"><span>WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span></footer>
 </main>
+<dialog id="shedDialog" class="settings-dialog shed-dialog" aria-labelledby="shedTitle" aria-describedby="shedCopy">
+  <span class="sheet-kicker">GALE POINT · WEST DOCK</span>
+  <div class="shed-top">
+    <h2 id="shedTitle">Boat shed</h2>
+    <button type="button" id="closeShed">Close</button>
+  </div>
+  <p id="shedCopy">Cash out at West Dock to fill your purse. Buy equipment once, then fit one setup for your next run.</p>
+  <p class="shed-purse" id="shedStatus" role="status" aria-live="polite"></p>
+  <ul class="shed-kit">
+    <li>
+      <div><h3>Stock</h3><p>Original handling. Always free to fit.</p></div>
+      <button type="button" data-kit="stock">Fitted</button>
+    </li>
+    <li>
+      <div><h3>Harbour Rudder <span>$150</span></h3><p>Turns tighter when moving slowly. Lower top speed.</p></div>
+      <button type="button" data-kit="rudder">Buy &amp; fit</button>
+    </li>
+    <li>
+      <div><h3>Haul Gear <span>$260</span></h3><p>Faster with cargo. Takes wider turns when loaded.</p></div>
+      <button type="button" data-kit="haul">Buy &amp; fit</button>
+    </li>
+  </ul>
+</dialog>
 <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle" aria-describedby="settingsCopy">
   <span class="sheet-kicker">GALE POINT · WEST DOCK</span>
   <h2 id="settingsTitle">Settings</h2>
-  <p id="settingsCopy">Start over with a fresh dock record. Your sound setting won’t change.</p>
+  <p id="settingsCopy">Start over with an empty purse, no equipment, and a fresh dock record. Your sound setting won’t change.</p>
   <div class="settings-actions" id="settingsActions">
     <button type="button" id="closeSettings">Close</button>
     <button type="button" id="requestRestart">Full restart</button>
