@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
 <link rel="stylesheet" href="towline.css?v=full-restart-1">
-<script defer src="engine.js?v=dock-bearing-1"></script>
-<script defer src="play.js?v=full-restart-1"></script>
+<script defer src="engine-tow-impact-1.js"></script>
+<script defer src="play-tow-impact-1.js"></script>
 </head>
 <body>
 <main id="game">
 <header class="mast">
-  <div class="brand"><a href="https://github.com/Ryambriel/towline-play" aria-label="Open GitHub repository" class="return"><span>GITHUB</span></a><h1>Towline</h1></div>
+  <div class="brand"><a href="https://github.com/Ryambriel/towline-play" aria-label="Back to the playtest menu" class="return"><span>TEST DOCK</span></a><h1>Towline</h1></div>
   <div class="records"><span>DOCK RECORD</span><strong id="record">$0</strong></div>
   <button class="quiet" id="full" type="button">Full screen</button>
   <button class="quiet" id="sound" aria-label="Turn sound on" type="button">Sound off</button>
@@ -33,7 +33,7 @@
   <div id="sheet" class="sheet">
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
-    <p id="sheetCopy">Sail past salvage to hook it. Follow the dock arrow home and bank your tow inside the dashed circle before the tide turns. Every extra piece slows you down.</p>
+    <p id="sheetCopy">Sail past salvage to hook it. Follow the dock arrow home and bank your tow inside the dashed circle before the tide turns. Cargo slows you down. On sharp turns it can swing into your hull.</p>
     <div class="sheet-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
