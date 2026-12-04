@@ -200,6 +200,8 @@ function paint(s,now){
 }
 let s=T.newRun(), keys=new Set(), cursor=null, braking=false, noticeUntil=0, result=false;
 let oldTime=performance.now(), acc=0, uiAt=0, now=0;
+const settingsDialog=$('settingsDialog'), settingsButton=$('settings');
+const openingLabels=Object.fromEntries(['sheetKicker','sheetTitle','sheetCopy','launch','status'].map(id=>[id,$(id).textContent]));
 const STOP=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space','Enter','KeyR'];
 const input=()=>{
  let x=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
@@ -211,7 +213,7 @@ function show(text,seconds=2.8){
  $('status').textContent=text;$('chartNotice').textContent=text;$('chartNotice').hidden=false;noticeUntil=now+seconds;
 }
 function begin(){
- if(s.phase==='run')return;
+ if(s.phase==='run'||settingsDialog.open)return;
  document.body.dataset.voyage='active';s=T.newRun();T.start(s);result=false;cursor=null;braking=false;acc=0;keys.clear();resetThumb();
  $('sheet').hidden=true;
  show('Hook the first crate just off West Dock.',4);
@@ -291,8 +293,43 @@ $('bank').addEventListener('click',bank);
 function toggle(){muted=!muted;save();soundLabel();if(!muted)sound(320,.2,true);}
 function soundLabel(){$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');}
 $('sound').addEventListener('click',toggle);
+
+function settingsStage(confirming){
+ $('settingsTitle').textContent=confirming?'Are you sure?':'Settings';
+ $('settingsCopy').textContent=confirming?'This erases your dock record and returns you to the title screen. You can’t undo it. Your sound setting stays the same.':'Start over with a fresh dock record. Your sound setting won’t change.';
+ $('settingsActions').hidden=confirming;$('restartActions').hidden=!confirming;
+}
+settingsButton.addEventListener('click',()=>{
+ if(s.phase==='run'||settingsDialog.open)return;
+ settingsStage(false);settingsDialog.returnValue='';settingsDialog.showModal();$('closeSettings').focus();
+});
+$('closeSettings').addEventListener('click',()=>settingsDialog.close('cancel'));
+$('requestRestart').addEventListener('click',()=>{
+ settingsStage(true);$('cancelRestart').focus();
+});
+$('cancelRestart').addEventListener('click',()=>settingsDialog.close('cancel'));
+settingsDialog.addEventListener('cancel',e=>{
+ e.preventDefault();settingsDialog.close('cancel');
+});
+settingsDialog.addEventListener('click',e=>{
+ if(e.target!==settingsDialog)return;
+ const {left,right,top,bottom}=settingsDialog.getBoundingClientRect();
+ if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)settingsDialog.close('cancel');
+});
+$('confirmRestart').addEventListener('click',()=>{
+ if(!settingsDialog.open||$('restartActions').hidden||s.phase==='run')return;
+ record=0;save();s=T.newRun();result=false;noticeUntil=0;resetInput();
+ delete document.body.dataset.voyage;
+ for(const [id,label] of Object.entries(openingLabels))$(id).textContent=label;
+ $('chartNotice').hidden=true;$('sheet').hidden=false;
+ update();paint(s,now);settingsDialog.close('restart');
+});
+settingsDialog.addEventListener('close',()=>{
+ (settingsDialog.returnValue==='restart'?$('launch'):settingsButton).focus({preventScroll:true});
+});
+
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey||!STOP.includes(e.code))return;
+ if(settingsDialog.open||e.altKey||e.metaKey||e.ctrlKey||!STOP.includes(e.code))return;
  if(e.code==='Enter'&&e.target.closest?.('button,a')&&e.target!==$('launch')&&e.target!==$('bank'))return;
  if(e.code==='Space'&&e.target.closest?.('a,button')&&document.activeElement!==$('brake'))return;
  e.preventDefault();
