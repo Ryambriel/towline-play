@@ -1,0 +1,151 @@
+/* Towline / harbour physics. A fixed chart makes every attempt comparable. */
+(function(g){
+'use strict';
+const W=800,H=600,ROUND=60, TAU=Math.PI*2;
+const DOCK={x:117,y:468,r:58};
+const ROCKS=[
+  [345,230,37],[390,207,42],[439,225,32],[467,267,43],[425,275,32],
+  [670,457,37],[703,485,44],[739,462,35],[647,495,27],
+  [80,117,40],[113,94,30],[65,155,28],[575,79,24],[597,54,31]
+];
+const SALVAGE=[
+  [225,415,20,'crate'],[279,321,25,'sack'],[525,394,38,'bell'],[565,182,45,'bell'],
+  [671,279,62,'motor'],[405,118,49,'motor'],[712,113,40,'crate'],[386,491,30,'sack'],
+  [532,532,43,'drum'],[735,370,65,'motor'],[198,188,35,'crate'],[263,112,45,'sack'],
+];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const angleTo=(x,y)=>Math.atan2(y,x);
+const deltaAngle=(a,b)=>((a-b+Math.PI*3)%TAU)-Math.PI;
+const CARGO={crate:14,sack:13,drum:16,motor:17,bell:16};
+const BELL_PAIR=45;
+const TUG_RADIUS=11, TOW_IMPACT_SPEED=32;
+function newRun(){
+  return {phase:'ready',t:0,b:{x:132,y:456,a:-.47,speed:0},cargo:[],
+    floats:SALVAGE.map(([x,y,v,kind],id)=>({x,y,v,kind,id,r:CARGO[kind],cool:0})),hull:3,cool:0,score:0,bonus:0,pairBonus:0,
+    events:[],dropped:0,reason:'',wreckSource:'',cashCount:0};
+}
+function start(s){ if(s.phase==='ready')s.phase='run';return s; }
+function signal(s,type,detail={}){s.events.push({type,...detail});}
+function payout(s){
+ const amount=s.cargo.reduce((t,c)=>t+c.v,0);
+ const bonus=s.cargo.length>=3?10*(s.cargo.length-2):0;
+ const pairBonus=s.cargo.filter(c=>c.kind==='bell').length===2?BELL_PAIR:0;
+ return {amount,bonus,pairBonus,total:amount+bonus+pairBonus};
+}
+function canBank(s){return s.phase==='run'&&s.cargo.length>0&&distance(s.b,DOCK)<DOCK.r;}
+// Bearing refers to the chart, not the bow. Do not reveal a path around rocks.
+function dockCall(s){
+ if(s.phase!=='run'||!s.cargo.length)return {label:'Bank tow',detail:'Collect salvage, then bring the tug to West Dock.',ready:false};
+ const total=payout(s).total;
+ if(canBank(s))return {label:'Bank $'+total,detail:'At West Dock. Cash out $'+total+' now or sail for more.',ready:true};
+ const sector=(Math.round(Math.atan2(DOCK.y-s.b.y,DOCK.x-s.b.x)/(Math.PI/4))+8)%8;
+ const bearing=['east','southeast','south','southwest','west','northwest','north','northeast'][sector];
+ return {label:'Dock '+['→','↘','↓','↙','←','↖','↑','↗'][sector],detail:'West Dock is '+bearing+'. Enter its dashed circle to bank $'+total+'.',ready:false};
+}
+function finish(s,reason){
+ if(s.phase!=='run')return false;
+ if(reason==='bank'){
+  if(!canBank(s))return false;
+  let p=payout(s);s.score=p.total;s.bonus=p.bonus;s.pairBonus=p.pairBonus;s.cashCount=s.cargo.length;
+ }
+ s.phase='over';s.reason=reason; signal(s,'result',{reason});return true;
+}
+function rack(s){
+ const last=s.cargo.at(-1), b=s.b;
+ return last?{x:last.x,y:last.y}:{x:b.x-Math.cos(b.a)*17,y:b.y-Math.sin(b.a)*17};
+}
+function colliding(p,r){return ROCKS.find(([x,y,rr])=>Math.hypot(p.x-x,p.y-y)<rr+r);}
+function bump(s,source){
+ if(s.cool>0)return;
+ s.hull--;s.cool=1.15;signal(s,'bump',{source});
+ if(s.hull===0){s.wreckSource=source;finish(s,'wreck');}
+}
+function bumpTow(s,oldX,oldY,dt){
+ const b=s.b, vx=b.x-oldX,vy=b.y-oldY;
+ if(dt<=0||Math.hypot(vx,vy)<TOW_IMPACT_SPEED*dt)return;
+ for(const c of s.cargo){
+   if(!c.impactReady)continue;
+   const x=c.x-oldX,y=c.y-oldY,len=Math.hypot(x,y);
+   const reach=TUG_RADIUS+c.r*.85;
+   // Require a fresh, closing impact by the tug, not idle overlap or the rope
+   // shifting the crate later in the step.
+   if(len<reach||distance(b,c)>reach||(vx*x+vy*y)<TOW_IMPACT_SPEED*dt*len)continue;
+   b.x=oldX;b.y=oldY;b.speed=Math.min(b.speed,19);
+   bump(s,'tow');
+   return;
+ }
+}
+function step(s,dt,input={}){
+ if(s.phase!=='run')return s;
+ dt=clamp(dt,0,.05);
+ s.t+=dt;s.cool=Math.max(0,s.cool-dt);
+ if(s.t>=ROUND-1e-6){s.t=ROUND;finish(s,'time');return s;}
+ const b=s.b, n=s.cargo.length;
+ const oldX=b.x,oldY=b.y;
+ const ix=+input.x||0, iy=+input.y||0, amount=clamp(Math.hypot(ix,iy),0,1);
+ if(amount>.025){
+   const a=angleTo(ix,iy), turn=(3.95/(1+n*.20))*dt;
+   b.a+=clamp(deltaAngle(a,b.a),-turn,turn); b.a=deltaAngle(b.a,0);
+ }
+ const goal=input.brake?0:(amount>0.025? (124/(1+n*.16))*(.10+.90*amount) : 0);
+ const accel=input.brake?390:amount>0?244/(1+n*.10):112;
+ b.speed+=clamp(goal-b.speed,-accel*dt,accel*dt);
+ b.x=clamp(b.x+Math.cos(b.a)*b.speed*dt,19,W-19);
+ b.y=clamp(b.y+Math.sin(b.a)*b.speed*dt,19,H-19);
+ const hit=colliding(b,TUG_RADIUS);
+ if(hit){
+   const [x,y,r]=hit, len=Math.hypot(b.x-x,b.y-y)||1;
+   const nx=(b.x-x)/len,ny=(b.y-y)/len;
+   b.x=clamp(x+nx*(r+11.7),19,W-19);b.y=clamp(y+ny*(r+11.7),19,H-19);
+   if(colliding(b,10)){b.x=oldX;b.y=oldY;}
+   b.speed=Math.min(b.speed,24);
+   bump(s,'rock');
+ }else bumpTow(s,oldX,oldY,dt);
+ if(s.phase!=='run')return s;
+ let prev={x:b.x-Math.cos(b.a)*15,y:b.y-Math.sin(b.a)*15};
+ for(let i=0;i<s.cargo.length;i++){
+   const c=s.cargo[i], ox=c.x,oy=c.y;
+   let dx=prev.x-c.x,dy=prev.y-c.y,len=Math.hypot(dx,dy);
+   const rest=i===0?34:27+c.r*.22;
+   if(len>rest&&len>0){const f=(len-rest)/len*Math.min(1,dt*13);c.x+=dx*f;c.y+=dy*f;}
+   c.a=deltaAngle(angleTo(dx,dy),0);
+   const wall=colliding(c,c.r*.77);
+   if(wall){
+     c.snag=(c.snag||0)+dt;
+     if(c.snag>.14&&!c.warned){c.warned=true;signal(s,'snag');}
+     if(c.snag>.56){
+       const wasPair=payout(s).pairBonus>0;
+       for(const loose of s.cargo.splice(i)){
+         loose.cool=2.35; loose.x=clamp(loose.x,24,W-24);loose.y=clamp(loose.y,24,H-24);delete loose.snag;delete loose.warned;
+         const rock=colliding(loose,loose.r);
+         if(rock){ const a=angleTo(loose.x-rock[0],loose.y-rock[1]);loose.x=clamp(rock[0]+Math.cos(a)*(rock[2]+loose.r+7),20,W-20);loose.y=clamp(rock[1]+Math.sin(a)*(rock[2]+loose.r+7),20,H-20);}
+         s.floats.push(loose);s.dropped++;
+       }
+       signal(s,'lost',{pairSplit:wasPair&&!payout(s).pairBonus});break;
+     }
+     c.x=ox;c.y=oy;
+   }else{
+     c.snag=Math.max(0,(c.snag||0)-dt*1.5);
+     if(c.snag<.02)c.warned=false;
+   }
+   // Newly hooked salvage can still be in front of the bow. Arm impacts only
+   // after it has actually cleared the hull and settled behind the tug.
+   const bx=c.x-b.x,by=c.y-b.y,d=Math.hypot(bx,by);
+   if(d>TUG_RADIUS+c.r+6&&bx*Math.cos(b.a)+by*Math.sin(b.a)<-.2*d)c.impactReady=true;
+   prev=c;
+ }
+ for(let i=s.floats.length-1;i>=0;i--){
+   const c=s.floats[i];c.cool=Math.max(0,c.cool-dt);
+   if(c.cool>0||s.cargo.length>=5||distance(b,c)>c.r+19)continue;
+   s.floats.splice(i,1);const tail=rack(s);
+   const spread=Math.hypot(tail.x-c.x,tail.y-c.y);
+   if(spread>57){c.x=tail.x-Math.cos(b.a)*45;c.y=tail.y-Math.sin(b.a)*45;}
+   c.a=b.a;c.snag=0;c.warned=false;c.impactReady=false;s.cargo.push(c);signal(s,'hook',{amount:c.v,kind:c.kind});
+ }
+ if(input.bank)finish(s,'bank');
+ return s;
+}
+g.Towline={W,H,ROUND,DOCK,ROCKS,SALVAGE,BELL_PAIR,newRun,start,step,canBank,dockCall,payout,finish};
+if(typeof module==='object')module.exports=g.Towline;
+})(typeof window==='object'?window:globalThis);
