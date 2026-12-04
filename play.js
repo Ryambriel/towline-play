@@ -231,7 +231,7 @@ function resultSheet(){
 }
 function events(){
  for(const e of s.events.splice(0)){
-  if(e.type==='hook'){show('Hooked $'+e.amount+' in salvage.');sound(430,.16);}
+  if(e.type==='hook'){show(s.cargo.length===1?'Hooked $'+e.amount+'. Follow the dock arrow to cash out, or tow more.':'Hooked $'+e.amount+' in salvage.');sound(430,.16);}
   if(e.type==='bump'){show('Hull hit. Give the rocks a wider berth.');sound(122,.2);}
   if(e.type==='snag'){show('Tow snagged. Swing away from the rocks.',1.6);sound(184,.14);}
   if(e.type==='lost'){show('Tow broke! Loose salvage can be hooked again.');sound(152,.31);}
@@ -243,7 +243,11 @@ function update(){
  $('timer').textContent=tim;$('timer').classList.toggle('warning',left<=10);
  $('load').textContent=s.cargo.length+'/5';$('value').textContent='$'+T.payout(s).total;
  $('hull').textContent='◆'.repeat(s.hull)+'◇'.repeat(3-s.hull);$('hull').setAttribute('aria-label',s.hull+' hull remaining');
- $('bank').disabled=!T.canBank(s);$('record').textContent='$'+record;
+ const call=T.dockCall(s), bankButton=$('bank'), newlyDocked=call.ready&&bankButton.disabled;
+ bankButton.disabled=!call.ready;bankButton.textContent=call.label;
+ bankButton.setAttribute('aria-label',call.ready?call.label+'. '+call.detail:call.detail);
+ if(newlyDocked)show(call.detail,3);
+ $('record').textContent='$'+record;
  if(s.phase==='run'&&now>noticeUntil)$('chartNotice').hidden=true;
 }
 function pos(e){

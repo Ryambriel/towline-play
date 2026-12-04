@@ -31,6 +31,15 @@ function payout(s){
  return {amount,bonus,total:amount+bonus};
 }
 function canBank(s){return s.phase==='run'&&s.cargo.length>0&&distance(s.b,DOCK)<DOCK.r;}
+// Bearing refers to the chart, not the bow. Do not reveal a path around rocks.
+function dockCall(s){
+ if(s.phase!=='run'||!s.cargo.length)return {label:'Bank tow',detail:'Collect salvage, then bring the tug to West Dock.',ready:false};
+ const total=payout(s).total;
+ if(canBank(s))return {label:'Bank $'+total,detail:'At West Dock. Cash out $'+total+' now or sail for more.',ready:true};
+ const sector=(Math.round(Math.atan2(DOCK.y-s.b.y,DOCK.x-s.b.x)/(Math.PI/4))+8)%8;
+ const bearing=['east','southeast','south','southwest','west','northwest','north','northeast'][sector];
+ return {label:'Dock '+['→','↘','↓','↙','←','↖','↑','↗'][sector],detail:'West Dock is '+bearing+'. Enter its dashed circle to bank $'+total+'.',ready:false};
+}
 function finish(s,reason){
  if(s.phase!=='run')return false;
  if(reason==='bank'){
@@ -111,6 +120,6 @@ function step(s,dt,input={}){
  if(input.bank)finish(s,'bank');
  return s;
 }
-g.Towline={W,H,ROUND,DOCK,ROCKS,SALVAGE,newRun,start,step,canBank,payout,finish};
+g.Towline={W,H,ROUND,DOCK,ROCKS,SALVAGE,newRun,start,step,canBank,dockCall,payout,finish};
 if(typeof module==='object')module.exports=g.Towline;
 })(typeof window==='object'?window:globalThis);
