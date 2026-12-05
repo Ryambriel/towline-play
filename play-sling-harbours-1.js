@@ -1,0 +1,641 @@
+(() => {
+'use strict';
+const T=window.Towline, {ROUND}=T, $=id=>document.getElementById(id), canvas=$('water'), ctx=canvas.getContext('2d');
+const art=document.createElement('canvas'), paper=art.getContext('2d');
+let map=T.MAPS.gale,viewW=map.w,viewH=map.h,cameraX=0,cameraY=0;
+function resizeView(){
+ const box=canvas.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height);
+ const scale=Math.max(w/map.w,h/map.h,map.id==='cutwater'&&w<h?h/T.MAPS.gale.h:0);
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ viewW=w/scale;viewH=h/scale;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ ctx.setTransform(canvas.width/viewW,0,0,canvas.height/viewH,0,0);
+}
+resizeView();
+new ResizeObserver(resizeView).observe(canvas);
+const cream='#fce9b4',foam='#a5c3a3',rust='#ec8652',shadow='#1b3532',water='#164c4b';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const storeKey='towline-gale-point-v1';
+let progress=T.loadProgress(null), audio=null;
+try{progress=T.loadProgress(localStorage.getItem(storeKey));}catch{}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(progress));}catch{}}
+function sound(pitch=330,len=.15,button=false){
+ if(!progress.sound&&!button)return;
+ try {
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const v=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime;
+  v.type='triangle';v.frequency.setValueAtTime(pitch,at);v.frequency.exponentialRampToValueAtTime(pitch*(pitch<200?.61:1.33),at+len);
+  gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.105,at+.013);gain.gain.exponentialRampToValueAtTime(.0001,at+len);
+  v.connect(gain);gain.connect(audio.destination);v.start(at);v.stop(at+len+.02);
+ }catch{}
+}
+function polygon(c,pts,fill,stroke,width=1.8){
+ c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+ if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+}
+function line(c,pts,fill,width=1){
+ c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=fill;c.lineWidth=width;c.stroke();
+}
+function ellipse(c,x,y,rx,ry,fill,stroke,width=1){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+}
+let rng=17301;
+function rand(){rng=(Math.imul(1103515245,rng)+12345)>>>0;return rng/4294967296;}
+function lettering(c,t,x,y,opts={}){
+ c.save();c.font=opts.font||'700 14px ui-monospace,monospace';c.textAlign=opts.align||'left';c.textBaseline='middle';
+ if(opts.stroke){c.lineWidth=opts.width||4;c.strokeStyle=opts.stroke;c.strokeText(t,x,y);}
+ c.fillStyle=opts.fill||cream;c.fillText(t,x,y);c.restore();
+}
+function rock(x,y,r,i){
+ const c=paper;
+ ellipse(c,x,y+4,r*1.19,r*.97,'#27615d','#8cb398a8',2);
+ const pts=Array.from({length:9},(_,j)=>{const a=(j/9)*Math.PI*2, v=r*(.85+rand()*.20);return[x+Math.cos(a)*v,y+Math.sin(a)*v];});
+ polygon(c,pts,'#747d62','#193d3c',3.6);
+ const [a,b,d,e,f,g,h,k,j]=pts, p=[x+r*.15,y-r*.23],q=[x-r*.30,y+r*.18];
+ polygon(c,[a,b,d,p],'#4c6255');
+ polygon(c,[d,e,f,q,p],'#697665');
+ polygon(c,[f,g,h,q],'#9ca387');
+ polygon(c,[h,k,j,p,q],'#b2b49a');
+ polygon(c,[j,a,p],'#87947b');
+ line(c,[g,q,p,j],'#d4c6a477',1.3);line(c,[p,d],'#2949419a',1.4);
+ for(let j=0;j<4;j++){const a=(i+j*.42)*.88;line(c,[[x+Math.cos(a)*r*1.25,y+Math.sin(a)*r],[x+Math.cos(a+.15)*r*1.28,y+Math.sin(a+.15)*r*1.02],[x+Math.cos(a+.31)*r*1.25,y+Math.sin(a+.31)*r]],'#b5cbae94',1.8);}
+}
+function buoy(x,y){
+ const c=paper;
+ ellipse(c,x,y+5,14,8,'#35766e','#a7ba9b88');
+ polygon(c,[[x-11,y+4],[x+11,y+4],[x+8,y+10],[x-8,y+10]],'#9f422b',shadow);
+ polygon(c,[[x-8,y+4],[x-4,y-15],[x+4,y-15],[x+8,y+4]],rust,shadow);
+ line(c,[[x-7,y-2],[x+6,y-2]],cream,2);
+ ellipse(c,x,y-16,5,3,rust,shadow);
+}
+function dock(d){
+ const c=paper,{x,y,r}=d, east=d.side==='east';
+ ellipse(c,x,y,r,r,'#759f7931',null);
+ c.setLineDash([7,6]);ellipse(c,x,y,r,r,null,'#e3cb89',1.6);c.setLineDash([]);
+ c.save();
+ if(east){c.translate(map.w,0);c.scale(-1,1);}
+ polygon(c,[[0,y-86],[69,y-86],[87,y-68],[87,y+53],[70,y+73],[0,y+73]],'#203831','#aabb8d88',5);
+ polygon(c,[[0,y-79],[66,y-79],[80,y-62],[80,y+50],[66,y+66],[0,y+66]],'#a98761','#625b48',3);
+ for(let py=y-69;py<y+63;py+=12)line(c,[[1,py],[py<y-62||py>y+51?65:78,py]],'#765d47',1.2);
+ for(const py of [y-63,y+55])for(const px of [12,71]){ellipse(c,px,py+4,6,6,'#4e493d');ellipse(c,px,py,5,5,'#d4ae78',shadow);}
+ line(c,[[76,y-48],[76,y+38]],'#eecb7a',3);
+ c.restore();
+ const tx=east?map.w-34:34,px=east?map.w-82:82;
+ lettering(c,d.plate[0],tx,y-10,{font:'900 17px ui-monospace,monospace',align:'center',fill:'#2f3b31'});
+ lettering(c,d.plate[1],tx,y+10,{font:'900 17px ui-monospace,monospace',align:'center',fill:'#2f3b31'});
+ const pins=[y-42,y-12,y+16,y+36];for(const py of pins){ellipse(c,px,py,4.2,6,'#55473e','#2a4238');}
+}
+function chart(){
+ const c=paper,{w:W,h:H,rocks}=map,gale=map.id==='gale',oldReach=map.id==='cutwater';
+ art.width=W;art.height=H;rng=gale?17301:oldReach?39621:(map.id.charCodeAt(0)*437+W);
+ c.fillStyle=gale?water:oldReach?'#204f54':map.water||'#23534e';c.fillRect(0,0,W,H);
+ for(let x=11;x<W;x+=26)line(c,[[x,0],[x,H]],'#93b5a512',1);
+ for(let y=11;y<H;y+=26)line(c,[[0,y],[W,y]],'#93b5a512',1);
+ for(let i=0;i<520;i++){
+   const x=rand()*W,y=rand()*H,len=rand()*34+5;
+   line(c,[[x,y],[x+len*.31,y-2],[x+len*.62,y-1],[x+len,y-4]],i%4?'#98b99c13':'#b3c3a92b',1.4);
+ }
+ const paths=gale?[[0,258,80,246,170,263,270,238],[479,82,509,65,624,61,749,32],[434,583,508,563,638,565,800,545],[775,160,738,225,702,239,692,331]]
+  :oldReach?[[936,681,863,549,885,392,942,303],[942,303,969,253,1000,219,1050,177]]:[];
+ for(let i=0;i<paths.length;i++){
+   const p=paths[i];c.beginPath();c.moveTo(p[0],p[1]);c.bezierCurveTo(...p.slice(2));c.setLineDash([4,8]);c.strokeStyle='#a5c5a353';c.lineWidth=1;c.stroke();c.setLineDash([]);
+ }
+ const soundings=gale?[[196,288],[480,321],[622,337],[657,188],[498,478],[754,195],[160,89],[248,534]]
+  :oldReach?[[84,461],[310,219],[408,550],[822,630],[884,165],[1044,295],[713,693],[156,660]]:[];
+ for(const [x,y] of soundings)lettering(c,'+',x,y,{font:'11px ui-monospace,monospace',fill:'#a5c5a367'});
+ rocks.forEach(([x,y,r],i)=>rock(x,y,r,i));
+ const buoys=gale?[[319,288],[480,327],[605,442],[720,419],[502,243],[184,495],[164,405]]
+  :oldReach?[[522,396],[620,395],[527,295],[616,291],[874,400],[965,367],[1001,250],[176,581]]:(map.buoys||[]);
+ for(const p of buoys)buoy(...p);
+ map.docks.forEach(dock);
+ if(map.sling){
+  const {post,orbit,gate,colour}=map.sling,ink=colour||'#edca7a';
+  if(post){c.setLineDash([5,8]);ellipse(c,post.x,post.y,orbit||40,orbit||40,null,ink+'77',1.2);c.setLineDash([]);ellipse(c,post.x,post.y,7,7,'#163c39',ink,2);}
+  if(gate){
+   const tx=-gate.ny*gate.half,ty=gate.nx*gate.half;
+   line(c,[[gate.x-tx,gate.y-ty],[gate.x+tx,gate.y+ty]],ink,3);
+   for(const sign of [-1,1])ellipse(c,gate.x+sign*tx,gate.y+sign*ty,5,5,'#163c39',ink,2);
+   lettering(c,'RECEIVER',gate.x,gate.y-35,{align:'center',font:'800 14px ui-monospace,monospace',stroke:'#173e3a',fill:ink});
+  }
+ }
+ const names=gale?[['THE BREAKERS',408,172],['SOUTH REEF',677,550]]
+  :oldReach?[['THE BREAKWATER',331,274],['CENTRAL CUT',574,409],['RAIL CHANNEL',945,331]]:(map.labels||[]);
+ for(const [name,x,y] of names)lettering(c,name,x,y,{align:'center',fill:'#dae1bc',stroke:water,font:'800 15px ui-monospace,monospace'});
+ if(gale)lettering(c,'DEEP WATER',635,315,{align:'center',fill:'#b5c7a784',font:'700 13px ui-monospace,monospace'});
+ lettering(c,map.name.toUpperCase(),20,H-32,{fill:'#b5c7a790',font:'700 15px ui-monospace,monospace'});
+ const x=W-64,y=53;
+ ellipse(c,x,y,25,25,null,'#c6cc9b85');
+ polygon(c,[[x,y-18],[x-5,y+4],[x,y+1],[x+5,y+4]],'#f4de9d');line(c,[[x-15,y],[x+15,y]],'#f4de9d8c');
+ lettering(c,'N',x,y+14,{align:'center',font:'700 10px ui-monospace,monospace'});
+ c.strokeStyle='#d7d2a475';c.lineWidth=2;c.strokeRect(6,6,W-12,H-12);
+ c.strokeStyle='#d7d2a437';c.lineWidth=1;c.strokeRect(11,11,W-22,H-22);
+}
+// The wake is an impression left in the water, not a V painted onto the hull.
+// Fourteen stern positions cover a hard-over turn. Reuse them, even on long runs.
+const wash=Array.from({length:14},()=>({})),washLife=.82;
+let washBoat=null,washHead=0,washCount=0,washAt=-10,washX=0,washY=0;
+function keelWash(s){
+ const c=ctx,b=s.b,t=s.t;
+ if(washBoat!==b||s.phase!=='run'||reduced.matches){
+   washBoat=b;washHead=0;washCount=0;washAt=-10;washX=b.x;washY=b.y;
+   if(s.phase!=='run'||reduced.matches)return;
+ }
+ const nx=-Math.sin(b.a),ny=Math.cos(b.a);
+ if(b.speed>12&&t-washAt>=.058&&Math.hypot(b.x-washX,b.y-washY)>=1.6){
+   washHead=(washHead+1)%wash.length;washCount=Math.min(washCount+1,wash.length);
+   const p=wash[washHead];
+   p.t=t;p.x=b.x-16*ny;p.y=b.y+16*nx;p.nx=nx;p.ny=ny;p.power=Math.min(1,b.speed/120);
+   washAt=t;washX=b.x;washY=b.y;
+ }
+ const size=wash.length;
+ while(washCount&&t-wash[(washHead-washCount+1+size)%size].t>=washLife)washCount--;
+ if(washCount<2)return;
+ for(let i=0;i<washCount;i++){
+   const p=wash[(washHead-i+size)%size],age=(t-p.t)/washLife;
+   p.spread=8+age*(8+10*p.power);
+   p.ink=(.50+.77*p.power)*(1-age)*(1-age);
+ }
+ const join=b.speed>12&&t-washAt<.09,sternX=b.x-15*ny,sternY=b.y+15*nx;
+ c.save();c.globalAlpha=.74;c.fillStyle=foam;
+ for(let side=-1;side<=1;side+=2){
+   c.beginPath();
+   if(join)c.moveTo(sternX+side*9*nx,sternY+side*9*ny);
+   for(let i=0;i<2*washCount;i++){
+     const outer=i<washCount,j=outer?i:2*washCount-1-i,p=wash[(washHead-j+size)%size];
+     const w=side*(p.spread+(outer?p.ink:-p.ink)),x=p.x+w*p.nx,y=p.y+w*p.ny;
+     if(!join&&!i)c.moveTo(x,y);else c.lineTo(x,y);
+   }
+   if(join)c.lineTo(sternX+side*7*nx,sternY+side*7*ny);
+   c.closePath();c.fill();
+ }
+ c.restore();
+}
+function hawser(s){
+ const c=ctx,b=s.b,hx=Math.cos(b.a),hy=Math.sin(b.a);
+ let x=b.x-21*hx,y=b.y-21*hy;
+ c.save();c.lineCap='round';
+ for(let i=0;i<s.cargo.length;i++){
+   const o=s.cargo[i],dx=o.x-x,dy=o.y-y,d=Math.hypot(dx,dy),rest=i===0?34:27+o.r*.22;
+   // The game measures the first link six units inside the visible stern bitt.
+   const pull=(i===0?Math.hypot(dx-6*hx,dy-6*hy):d)-rest,snag=o.snag>.14;
+   if(d>1){
+     const bow=snag?0:Math.min(10,d*.30,Math.max(0,-pull)*.72);
+     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+o.x)/2-dy/d*bow,(y+o.y)/2+dx/d*bow,o.x,o.y);
+     c.strokeStyle='#203c37';c.lineWidth=4;c.stroke();
+     c.strokeStyle=snag?'#fa9167':'#efd093';c.lineWidth=2;c.stroke();
+     // Only the tail cuts its own little furrow, and only while the line is pulling.
+     if(i===s.cargo.length-1&&pull>1.5&&!snag&&!reduced.matches&&s.phase==='run'){
+       const p=Math.min(1,(pull-1.5)/6),r=o.r;
+       c.save();c.translate(o.x,o.y);c.rotate(Math.atan2(-dy,-dx));
+       c.globalAlpha=.18+p*.39;c.strokeStyle=foam;c.lineWidth=1.35;c.beginPath();
+       for(let side=-1;side<=1;side+=2){
+         c.moveTo(3,side*r*.67);c.quadraticCurveTo(-r*.6,side*r*.92,-r*(.9+p*.55),side*(r+2));
+       }
+       c.stroke();c.restore();
+     }
+   }
+   x=o.x;y=o.y;
+ }
+ c.restore();
+}
+function item(o,now,floating){
+ const c=ctx, bob=floating&&!reduced.matches?Math.sin(now*3+o.id)*.8:0;
+ const x=o.x,y=o.y+bob,course=o.a||0;
+ // Never scale a wrapped heading: crossing due west used to flip the load in a frame.
+ const staysUpright=o.kind==='bell'||o.kind==='sack';
+ const a=floating ? Math.sin(o.id*2.7)*.38 : (staysUpright ? .18*Math.sin(course)+.10 : course+.12);
+ if(floating){ellipse(c,x,y+3,19,14,null,o.cool?'#e5a07a80':'#ddd69065',1.4);}
+ else if(o.snag>.14)ellipse(c,x,y,19,16,null,'#ffbb7b',2.5);
+ c.save();c.translate(x,y);c.rotate(a);
+ switch(o.kind){
+ case 'crate':
+  polygon(c,[[-11,-10],[8,-12],[12,7],[-8,11]],'#d89e59',shadow,2);
+  polygon(c,[[-9,-8],[6,-10],[9,5],[-7,8]],'#ad743f','#f4c378');
+  line(c,[[-8,-8],[9,6]],'#f4c378',2);
+  break;
+ case 'bell':
+  // A verdigris lip and casting loop distinguish the brass bells even at phone scale.
+  ellipse(c,0,-11,3.6,4.2,null,'#513e28',2.8);
+  ellipse(c,0,9,3.2,3.7,'#d89a49',shadow,1.6);
+  c.beginPath();c.moveTo(-12,7);c.quadraticCurveTo(-6,1,-6,-5);
+  c.bezierCurveTo(-5,-12,5,-12,6,-5);c.quadraticCurveTo(6,1,12,7);c.closePath();
+  c.fillStyle='#edbd61';c.fill();c.lineWidth=2;c.strokeStyle=shadow;c.stroke();
+  line(c,[[-12,7],[0,9],[12,7]],'#785d30',3.2);line(c,[[-3,-6],[-5,1]],'#fff0b5',2);
+  break;
+ case 'sack':
+  ellipse(c,0,1,11,10,'#c2b78c',shadow,2);
+  polygon(c,[[0,-4],[-7,-11],[6,-12]],'#c2b78c',shadow);
+  line(c,[[-4,-5],[4,-5]],'#725a49',1.5);
+  break;
+ case 'drum':
+  polygon(c,[[-12,-10],[10,-10],[14,0],[10,10],[-12,10]],'#a96044',shadow,2);
+  ellipse(c,-11,0,4.7,10,'#d18c57','#6e5441');
+  for(const x of [-3,6])line(c,[[x,-9],[x+2,9]],'#e5b477',2.5);
+  break;
+ case 'motor':
+  polygon(c,[[-15,-8],[8,-10],[14,-3],[12,7],[-10,10],[-15,4]],'#a9b29a',shadow,2);
+  polygon(c,[[-6,-6],[7,-7],[9,5],[-6,6]],'#e1cf9e','#6e715b');
+  for(const x of [-2,3,7])line(c,[[x,-3],[x,3]],'#526f64',1.5);
+  break;
+ }
+ c.restore();
+ if(floating&&o.marked){
+   const glow=map.sling.colour||'#f1ce7e';
+   c.setLineDash([3,5]);ellipse(c,x,y,22,17,null,glow,2.2);c.setLineDash([]);
+   lettering(c,'CAST FREIGHT',x,y+26,{align:'center',font:'800 12px ui-monospace,monospace',stroke:'#173e3a',fill:glow});
+ }
+ if(floating)lettering(c,'$'+o.v,x,y-25,{align:'center',font:'bold '+(canvas.clientWidth<550?24:18)+'px ui-monospace,monospace',stroke:'#164746',width:5,fill:o.cool?'#dfba9a':cream});
+}
+function tug(o,s){
+ const c=ctx; c.save();c.translate(o.x,o.y);c.rotate(o.a);
+ if(s.cool>0&&!reduced.matches)c.globalAlpha=Math.sin(s.cool*27)>0?.5:1;
+ polygon(c,[[26,0],[13,-13],[-13,-14],[-22,-8],[-23,8],[-13,14],[13,13]],rust,shadow,2.8);
+ polygon(c,[[20,0],[11,-9],[-12,-10],[-18,-6],[-18,6],[-12,10],[11,9]],'#f2c491','#8b5138',1.3);
+ polygon(c,[[12,-7],[-1,-8],[-6,-5],[-6,5],[-1,8],[12,7]],cream,shadow,1.5);
+ polygon(c,[[12,-5],[7,-4],[7,4],[12,5]],'#446f62','#283e37',1);
+ line(c,[[-4,-6],[6,-6]],'#788e7a',2);line(c,[[-4,6],[6,6]],'#788e7a',2);
+ ellipse(c,-10,1,3.7,4,'#646955',shadow,1.3);
+ for(const y of [-13,13])for(const x of [-10,1,11])ellipse(c,x,y,3,1.8,shadow);
+ ellipse(c,-21,0,3.4,3.4,'#f5e0b2',shadow,1.6);
+ c.restore();
+}
+function overview(c,s,call) {
+ const gale=s.map.id==='gale',{w:W,h:H,rocks,docks}=s.map;
+ const w=Math.min(gale?92:116,viewW*(gale?.23:.30)),m=5;
+ const h=gale?w*.75:(w-2*m)*H/W+2*m,x=viewW-w-8,y=Math.min(viewH*.27,94),kx=(w-2*m)/W,ky=(h-2*m)/H;
+ c.fillStyle='#103937';c.fillRect(x,y,w,h);c.strokeStyle='#92aa8d';c.lineWidth=1.5;c.strokeRect(x,y,w,h);
+ const mapX=v=>x+m+v*kx,mapY=v=>y+m+v*ky;
+ if(s.map.sling){const {post,gate,colour}=s.map.sling;ellipse(c,mapX(post.x),mapY(post.y),3,3,null,colour,1.3);ellipse(c,mapX(gate.x),mapY(gate.y),2.7,2.7,colour);}
+ for(const [a,b,r] of rocks)ellipse(c,mapX(a),mapY(b),r*kx,r*ky,'#6f826c');
+ for(const d of docks){
+   const dx=mapX(d.x),dy=mapY(d.y),chosen=!gale&&s.cargo.length>0&&call.target===d;
+   ellipse(c,dx,dy,d.r*kx,d.r*ky,null,chosen?'#fff7d2':'#f2d598',chosen?2.25:1.5);
+   if(!gale){
+     // Keep the nearest-berth bearing honest; mark the optional buyer on the chart instead.
+     const order=d.id==='ferry'&&s.cargo.some(o=>o.kind==='drum');
+     lettering(c,order?'W +$'+T.FERRY_FUEL:d.side==='west'?'W':'E',order?dx-3:dx,dy+(d.side==='west'?-10:10),
+       {align:order?'left':'center',font:'900 9px ui-monospace,monospace',stroke:'#103937',width:3});
+   }
+ }
+ for(const o of s.floats)if(o.kind==='bell'){
+   const bx=mapX(o.x),by=mapY(o.y);
+   polygon(c,[[bx,by-3],[bx+3,by],[bx,by+3],[bx-3,by]],'#edbd61','#403826',1);
+ }
+ c.strokeStyle='#e9e0a64d';c.strokeRect(mapX(cameraX),mapY(cameraY),viewW*kx,viewH*ky);
+ ellipse(c,mapX(s.b.x),mapY(s.b.y),3.8,3.8,rust,'#ffe3a4');
+}
+function paint(s,now){
+ const c=ctx,{w:W,h:H}=s.map,berth=T.bankBerth(s);
+ const destination=Math.max(0,Math.min(W-viewW,s.b.x-viewW*.5));
+ cameraX=viewW===W?0:reduced.matches?destination:cameraX+(destination-cameraX)*.16;
+ const targetY=Math.max(0,Math.min(H-viewH,s.b.y-viewH*.53));
+ cameraY=reduced.matches?targetY:cameraY+(targetY-cameraY)*.16;
+ c.save();c.translate(-cameraX,-cameraY); c.drawImage(art,0,0);
+ keelWash(s);
+ if(berth){c.setLineDash([5,5]);ellipse(c,berth.x,berth.y,berth.r,berth.r,null,'#fee097',3.2);c.setLineDash([]);}
+ s.floats.forEach(o=>item(o,now,true));
+ hawser(s);
+ for(const o of s.cargo)item(o,now,false);
+ if(s.spring){const p=s.map.sling.post,o=s.spring.c;line(c,[[p.x,p.y],[o.x,o.y]],s.map.sling.colour,2.3);item(o,now,false);}
+ for(const o of s.flights||[])item(o,now,false);
+ if(s.map.sling&&s.phase==='run'){
+  const g=T.castGuide?.(s),ink=s.map.sling.colour||'#f1ce7e';
+  const from=g?.from,to=g?.to;
+  if(from&&to){
+   const p=Array.isArray(from)?from:[from.x,from.y],q=Array.isArray(to)?to:[to.x,to.y];
+   if(p.concat(q).every(Number.isFinite)){
+    c.setLineDash([6,6]);line(c,[p,q],g.ready?ink:'#e8e0ab77',g.ready?2.7:1.6);c.setLineDash([]);
+    ellipse(c,q[0],q[1],5,5,null,g.ready?ink:'#e8e0ab77',1.6);
+   }
+  }
+ }
+ tug(s.b,s);
+ if(s.phase==='run'&&s.t>7&&s.cargo.length===0){
+   const nearest=s.floats.reduce((a,b)=>!a||Math.hypot(s.b.x-b.x,s.b.y-b.y)<Math.hypot(s.b.x-a.x,s.b.y-a.y)?b:a,null);
+   if(nearest)ellipse(c,nearest.x,nearest.y,19,16,null,'#f5d48d',1.7);
+ }
+ if(cursor&&cursor.mode==='chart'&&s.phase==='run'){
+   const x=cursor.x+cameraX,y=cursor.y+cameraY,d=Math.hypot(x-s.b.x,y-s.b.y);
+   if(d>36){ellipse(c,x,y,7,7,null,'#fae6b286',1.7);line(c,[[x-11,y],[x-6,y]],'#fae6b286',1);line(c,[[x+6,y],[x+11,y]],'#fae6b286',1);}
+ }
+ c.restore();
+ if((viewW<W-2||viewH<H-2)&&s.phase==='run')overview(c,s,T.dockCall(s));
+}
+const voyage=()=>{const run=T.newRun(progress.equipped,progress.port);return T.applySkills?T.applySkills(run,progress):run;};
+let s=voyage(), keys=new Set(), cursor=null, braking=false, noticeUntil=0, dockNotice=false, result=false;
+function mountMap(){
+ map=s.map;
+ chart();resizeView();
+ cameraX=Math.max(0,Math.min(map.w-viewW,s.b.x-viewW*.5));
+ cameraY=Math.max(0,Math.min(map.h-viewH,s.b.y-viewH*.53));
+}
+let oldTime=performance.now(), acc=0, uiAt=0, now=0;
+const settingsDialog=$('settingsDialog'), settingsButton=$('settings');
+const shed=$('shedDialog'), shedButton=$('shed'), kitButtons=shed.querySelectorAll('[data-kit]');
+const harbourSelect=$('harbourSelect'), slingButton=$('slingCast');
+const JOB_NAMES={bells:'Bell Recovery',motors:'East Motors'};
+const railSeconds=tenths=>(tenths/10).toFixed(1)+'s';
+const railRule='Bank 4+ pieces at Rail Quay without taking damage or losing cargo.';
+function railNote(){
+ if(s.railTime)return 'Rail Express: '+railSeconds(s.railTime)+(s.railRecord?' · Personal best':' · Best: '+railSeconds(progress.railBest));
+ if(s.berth?.id==='rail'){
+  const why=s.cashCount<4?'Bring at least four pieces.':s.hull<3?'Finish with all three hull points.':'Keep every piece on the line.';
+  return 'Rail Express did not qualify. '+why+(progress.railBest?' Best: '+railSeconds(progress.railBest)+'.':'');
+ }
+ return (progress.railBest?'Rail Express best: '+railSeconds(progress.railBest)+'.':'Set your Rail Express best time.')+' '+railRule;
+}
+const openingLabels=Object.fromEntries(['sheetKicker','sheetTitle','sheetCopy','launch','status'].map(id=>[id,$(id).textContent]));
+const STOP=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space','Enter','KeyR','KeyE'];
+const input=()=>{
+ let x=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
+ let y=(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
+ if(cursor){if(cursor.mode==='chart'){x=(cursor.x+cameraX-s.b.x)/40;y=(cursor.y+cameraY-s.b.y)/40;}else {x=cursor.x;y=cursor.y;}}
+ return {x,y,brake:braking||keys.has('Space')};
+};
+function show(text,seconds=2.8,isDockNotice=false){
+ dockNotice=isDockNotice;
+ $('status').textContent=text;$('chartNotice').textContent=text;$('chartNotice').hidden=false;noticeUntil=now+seconds;
+}
+function begin(){
+ if(s.phase==='run'||settingsDialog.open||shed.open)return;
+ document.body.dataset.voyage='active';s=voyage();T.start(s);result=false;cursor=null;braking=false;acc=0;keys.clear();resetThumb();
+ $('sheet').hidden=true;
+ $('runCredit').textContent='';
+ show(s.map.sling?'Swing the marked freight toward the receiver, then press Cast.':'Hook the first crate just off '+s.map.docks[0].name+'.',4);
+ update();sound(285,.19);
+ $('launch').blur();
+}
+function bank(){
+ if(!T.finish(s,'bank'))return;
+ events();update();
+}
+function resultSheet(){
+ if(result)return; result=true;document.body.dataset.voyage='result';
+ $('chartNotice').hidden=true;
+ const credit=T.creditBank(progress,s);
+ if(credit)save();
+ const last=s.reason==='bank';
+ $('sheetKicker').textContent=last?s.berth.name.toUpperCase()+' · TOW RECEIPT':s.reason==='time'?'TIDE WINDOW CLOSED':'COAST GUARD REPORT';
+ $('sheetTitle').textContent=last?'Banked $'+s.score:s.reason==='time'?'Tide turned':'Hull lost';
+ const ticket=(s.tickets||[]).reduce((sum,t)=>sum+t.value,0);
+ const bonus=(ticket?' Cast ticket +$'+ticket+'.':'')+(s.pairBonus?' Bell pair +$'+s.pairBonus+'.':'')+(s.bonus?' Long tow +$'+s.bonus+'.':'')+(s.fuelBonus?' Ferry fuel +$'+s.fuelBonus+'.':'');
+ const jobHint=last&&s.map.id==='gale'&&!s.pairBonus&&!s.stamp?' Next run: both brass bells together pay an extra $'+T.BELL_PAIR+'.':'';
+ const wreckCopy=s.wreckSource==='tow'?'Your own tow took the last hull point. Give trailing cargo room when you turn.':'The rocks took the hull. Leave room on turns for the boat and its trailing cargo.';
+ $('sheetCopy').textContent=last?s.cashCount+(s.cashCount===1?' piece':' pieces')+' delivered.'+bonus+' '+Math.ceil(ROUND-s.t)+' seconds to spare.'+jobHint:s.reason==='time'?'An unbanked tow earns nothing. Try turning home before the last ten seconds.':wreckCopy;
+ $('status').textContent=last?'Banked $'+s.score+'. Purse: $'+progress.purse+'.':s.reason==='time'?'Tide turned. Nothing banked.':'Hull lost. Nothing banked.';
+ $('runCredit').textContent=credit?'· +$'+credit+' this run':'· Nothing banked';
+ const slingNote=s.slingStamp==='slingwater'?'Fiddler’s Elbow is open in the harbour picker.':s.slingStamp==='fiddler'?'Fiddler’s Elbow cast completed.':s.map.sling&&ticket?(last?'Cast ticket paid at '+s.berth.name+'.':'Cast ticket lost before banking.') : '';
+ const note=slingNote||(s.map.id==='cutwater'?railNote():s.stamp?JOB_NAMES[s.stamp]+' complete. '+(T.canSailReach(progress)?'Cutwater Reach is open below.':'1 of 2 harbour contracts. Check the Boat shed.'):'');
+ $('contractNote').hidden=!note;$('contractNote').textContent=note;
+ if(note)$('status').textContent+=' '+note;
+ $('launch').textContent='Cast off again';$('sheet').hidden=false;
+ dockTitle();dockLabels();sound(last?440:130,.42);
+ if(window.matchMedia('(pointer: fine)').matches)$('launch').focus({preventScroll:true});
+}
+function events(){
+ for(const e of s.events.splice(0)){
+  if(e.type==='hook'&&e.kind==='bell'){
+   const paired=T.payout(s).pairBonus>0;
+   show(paired?'Both bells aboard. Bank them together for +$'+T.BELL_PAIR+'.':'One brass bell aboard. Bank it for $'+e.amount+' or tow its mate for +$'+T.BELL_PAIR+'.',3.3);
+   sound(paired?590:475,.23);
+  }else if(e.type==='hook'&&e.kind==='drum'&&s.map.id==='cutwater'){
+   show('Fuel drum aboard. Ferry Slip pays +$'+T.FERRY_FUEL+' per tow.',3.3);sound(470,.19);
+  }else if(e.type==='hook'){show(s.cargo.length===1?'Hooked $'+e.amount+'. Follow the dock arrow to cash out, or tow more.':'Hooked $'+e.amount+' in salvage.');sound(430,.16);}
+  if(e.type==='spring'){show('Spring post caught '+e.name+'. '+(s.map.sling.ax?'Brake and lead left of the jaws.':'Brake, then cast at the receiver.'),4.2);sound(370,.18);}
+  if(e.type==='castLand'){show('Made the receiver. Bank the $'+e.amount+' ticket at either dock.',4);sound(550,.18);}
+  if(e.type==='castMiss')show('Missed the receiver. Hook the loose freight and try again.',3);
+  if(e.type==='bump'){show(e.source==='tow'?'Hull hit by your own tow. Take wider turns.':'Hull hit. Give the rocks a wider berth.');sound(122,.2);}
+  if(e.type==='snag'){show('Tow snagged. Swing away from the rocks.',1.6);sound(184,.14);}
+  if(e.type==='lost'){show(e.pairSplit?'Bell pair lost. Rehook the loose bells to earn the pair bonus.':'Tow broke! Loose salvage can be hooked again.');sound(152,.31);}
+  if(e.type==='result')resultSheet();
+ }
+}
+function update(){
+ const left=Math.max(0,Math.ceil(ROUND-s.t)), tim=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(slingButton){
+  const enabled=Boolean(s.map.sling&&s.phase==='run'),guide=enabled&&T.castGuide?.(s);
+  slingButton.hidden=!enabled;slingButton.disabled=!enabled;
+  slingButton.dataset.ready=String(Boolean(guide?.ready));
+  const status=$('slingStatus');if(status){status.hidden=!enabled;if(enabled){
+   const tickets=(s.tickets||[]).reduce((sum,t)=>sum+t.value,0);
+   const message=tickets?'Ticket $'+tickets+' · bank at either dock':guide?.ready?(s.map.sling.ax?'Brake to slow · Cast (E) left of the jaws':'Brake to slow · Cast (E) at the receiver'):guide?.detail||'Hook marked freight';
+   if(status.textContent!==message)status.textContent=message;
+  }}
+  if(guide)slingButton.setAttribute('aria-label','Cast freight. '+(guide.detail||'Release the slingshot freight.'));
+ }
+ $('timer').textContent=tim;$('timer').classList.toggle('warning',left<=10);
+ $('load').textContent=s.cargo.length+'/5';$('value').textContent='$'+T.payout(s).total;
+ $('hull').textContent='◆'.repeat(s.hull)+'◇'.repeat(3-s.hull);$('hull').setAttribute('aria-label',s.hull+' hull remaining');
+ const call=T.dockCall(s), bankButton=$('bank'), newlyDocked=call.ready&&bankButton.disabled;
+ bankButton.disabled=!call.ready;bankButton.textContent=call.label;
+ bankButton.setAttribute('aria-label',call.ready?call.label+'. '+call.detail:call.detail);
+ if(newlyDocked)show(call.detail,3,true);
+ else if(dockNotice&&!call.ready&&s.phase==='run')show(call.detail,2);
+ dockLabels();
+ if(s.phase==='run'&&now>noticeUntil)$('chartNotice').hidden=true;
+}
+function castTow(){
+ if(s.phase!=='run'||!s.map.sling||!T.castOff)return;
+ const guidance=T.castGuide?.(s);
+ if(guidance&&!guidance.ready){show(guidance.detail||'Swing the freight first.',2.8);return;}
+ if(T.castOff(s)){events();update();sound(320,.14);}
+}
+slingButton?.addEventListener('click',castTow);
+function dockLabels(){
+ $('record').textContent='$'+(T.portBest?T.portBest(progress,s.map.id):s.map.id==='gale'?progress.best:progress.reachBest);
+ $('purse').textContent='$'+progress.purse;
+}
+function dockTitle(){
+ $('recordLabel').textContent=map.id==='gale'?'DOCK RECORD':map.id==='cutwater'?'REACH RECORD':'HARBOUR RECORD';
+ $('portName').textContent=map.docks[0].name.toUpperCase()+' · '+map.name.toUpperCase();
+ $('harbourPicker').hidden=!T.canSailReach(progress);
+ if(T.canSailPort&&harbourSelect.options){
+  for(const option of harbourSelect.options){
+   if(!T.MAPS[option.value]){option.hidden=true;option.disabled=true;continue;}
+   const can=T.canSailPort(progress,option.value);
+   option.hidden=false;option.disabled=!can;option.textContent=T.MAPS[option.value].name+(can?'':' · Locked');
+  }
+ }
+ if(s.map.sling)document.body.dataset.sling='true';else delete document.body.dataset.sling;
+ harbourSelect.value=progress.port;
+}
+function readyDock(){
+ s=voyage();result=false;noticeUntil=0;resetInput();
+ if(s.map!==map)mountMap();
+ delete document.body.dataset.voyage;
+ for(const [id,label] of Object.entries(openingLabels))$(id).textContent=label;
+ if(map.sling){
+  $('sheetKicker').textContent=map.name.toUpperCase()+' · SLING CONTRACT';
+  $('sheetCopy').textContent=map.summary||'Ordinary salvage banks as usual. Swing marked freight toward its receiver and press Cast to send it in. Bank the ticket from the receiving dock.';
+ }
+ if(map.id==='cutwater'){
+  $('sheetKicker').textContent='CUTWATER REACH · SALVAGE SERVICE';
+  $('sheetCopy').textContent='Either dock buys all salvage. Bring a fuel drum to Ferry Slip for an extra $'+T.FERRY_FUEL+' per tow.';
+ }
+ $('runCredit').textContent='';
+ const destinations=map.sling?map.sling.freight+' ticket · $'+map.sling.price+'. Return to either dock to collect.':map.id==='cutwater'?railNote()+(T.MAPS.slingwater?(T.canSailPort(progress,'slingwater')?' Slingwater Mill is open.':' Bank any tow here to unlock Slingwater Mill.'):''):'';
+ $('contractNote').textContent=destinations;
+ $('contractNote').hidden=!destinations;
+ $('chartNotice').hidden=true;$('sheet').hidden=false;
+ dockTitle();update();paint(s,now);
+}
+harbourSelect.addEventListener('change',()=>{
+ if(s.phase==='run'||!T.canSailReach(progress)||settingsDialog.open||shed.open)return;
+ const next=harbourSelect.value;
+ if(!(T.canSailPort?T.canSailPort(progress,next):['gale','cutwater'].includes(next))||next===progress.port)return;
+ progress.port=next;save();readyDock();
+});
+function pos(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*viewW/r.width,y:(e.clientY-r.top)*viewH/r.height};
+}
+function setThumb(x,y){$('thumb').style.transform='translate(-50%,-50%) translate('+Math.round(x)+'px,'+Math.round(y)+'px)';}
+function resetThumb(){setThumb(0,0);}
+function stickPos(e){
+ const r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2, len=Math.hypot(x,y), scale=len>0?Math.min(1,30/len):1;
+ setThumb(x*scale,y*scale);
+ return {x:x*scale/30,y:y*scale/30};
+}
+function register(el,mode,where){
+ el.addEventListener('pointerdown',e=>{
+   if(s.phase!=='run'||cursor)return;
+   e.preventDefault();cursor={mode,id:e.pointerId,...where(e)};el.setPointerCapture(e.pointerId);
+ });
+ el.addEventListener('pointermove',e=>{if(cursor?.id===e.pointerId&&cursor.mode===mode){e.preventDefault();Object.assign(cursor,where(e));}});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{
+   if(cursor?.id===e.pointerId&&cursor.mode===mode){cursor=null;resetThumb();}
+ });
+}
+register(canvas,'chart',pos);register($('stick'),'stick',stickPos);
+$('brake').addEventListener('pointerdown',e=>{e.preventDefault();braking=true;$('brake').setPointerCapture(e.pointerId);});
+for(const e of ['pointerup','pointercancel','lostpointercapture'])$('brake').addEventListener(e,()=>{braking=false;});
+$('brake').addEventListener('keydown',e=>{if(e.key==='Enter')braking=true;});$('brake').addEventListener('keyup',e=>{if(e.key==='Enter')braking=false;});
+$('launch').addEventListener('click',begin);
+const full=$('full');if(!document.fullscreenEnabled)full.hidden=true;
+full.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>{});});
+document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Window':'Full screen';});
+
+$('bank').addEventListener('click',bank);
+function toggle(){progress.sound=!progress.sound;save();soundLabel();if(progress.sound)sound(320,.2,true);}
+function soundLabel(){$('sound').textContent=progress.sound?'Sound on':'Sound off';$('sound').setAttribute('aria-label',progress.sound?'Turn sound off':'Turn sound on');}
+$('sound').addEventListener('click',toggle);
+
+function drawSkills(){
+ const book=$('skillBook'),list=$('skillRows');
+ if(!book||!list||!T.skillBoard)return;
+ book.hidden=false;
+ // Replace only on purchases/fit/open; the helm's fast render does not rebuild this menu.
+ const board=T.skillBoard(progress),rows=Array.isArray(board)?board:board.rows||[];
+ const make=(tag,text='')=>{const node=document.createElement(tag);node.textContent=text;return node;};
+ const items=[];
+ let prevBranch='';
+ const addAction=(parent,label,description,id,fn,disabled=false)=>{
+  const b=make('button',label);b.type='button';b.disabled=disabled;b.setAttribute('aria-label',description);
+  if(id)b.setAttribute('data-skill',id);
+  b.addEventListener('click',()=>{if(!shed.open||s.phase==='run')return;const feedback=fn();if(feedback){save();dockLabels();renderShed(feedback);if(id)list.querySelector?.('[data-skill="'+id+'"]:not(:disabled)')?.focus();}});
+  parent.append(b);
+ };
+ const chosen=rows.find(r=>r.active);
+ $('skillSummary').textContent=chosen?'Skill tree · '+chosen.name:'Skill tree';
+ for(const r of rows){
+  if(r.branch!==prevBranch){const branch=make('li',r.branch);branch.className='skill-branch';items.push(branch);prevBranch=r.branch;}
+  const li=make('li'),copy=make('div'),actions=make('div');actions.className='skill-actions';
+  li.dataset.ranked=String(r.rank>0);
+  const name=make('h3',r.name),rank=make('span','Rank '+r.rank+'/'+r.maxRank+(r.active?' · Fitted':''));
+  rank.className='rank-meter';name.append(rank);copy.append(name);
+  const info=r.lockedReason||(r.nextEffect||r.currentEffect||r.effect||r.description||'');
+  if(info)copy.append(make('p',info));
+  if(r.nextPrice!==null&&r.nextPrice!==undefined){
+   const label=r.lockedReason?'Locked':r.canBuy?(r.rank?'Rank up · $':'Buy & fit · $')+r.nextPrice:'Need $'+Math.max(0,r.nextPrice-progress.purse);
+   addAction(actions,label,r.name+' rank '+(r.rank+1)+': '+label,r.id,()=>T.buySkill(progress,r.id)?'Trained and fitted '+r.name+'. ':'',!r.canBuy);
+  }
+  if(r.rank>0&&!r.active&&r.canFit!==false)addAction(actions,'Fit free', 'Fit '+r.name,null,()=>T.fitSkill(progress,r.id)?'Fitted '+r.name+'. ':'');
+  li.append(copy,actions);items.push(li);
+ }
+ if(chosen){const off=make('li');addAction(off,'Remove active skill','Remove active skill',null,()=>T.fitSkill(progress,'none')?'Active skill removed. ':'');items.push(off);}
+ list.replaceChildren(...items);
+}
+function renderShed(prefix=''){
+ $('shedStatus').textContent=prefix+'Purse: $'+progress.purse+' · Fitted: '+T.KIT[progress.equipped].name;
+ $('contractSummary').textContent='Gale Point contracts · '+progress.contracts.length+'/2';
+ drawSkills();
+ $('bellJob').textContent=progress.contracts.includes('bells')?'Complete':'Open';
+ $('motorJob').textContent=progress.contracts.includes('motors')?'Complete':'Open';
+ for(const button of kitButtons){
+  const id=button.dataset.kit, kit=T.KIT[id], fitted=progress.equipped===id;
+  const owned=id==='stock'||progress.owned.includes(id), short=owned?0:Math.max(0,kit.price-progress.purse);
+  const label=fitted?'Fitted':owned?'Fit':short?'Need $'+short+' more':'Buy & fit';
+  button.textContent=label;
+  button.setAttribute('aria-label',kit.name+': '+label+(!owned&&!short?' for $'+kit.price:''));
+  button.setAttribute('aria-disabled',String(fitted||short>0));
+ }
+}
+shedButton.addEventListener('click',()=>{
+ if(s.phase==='run'||shed.open||settingsDialog.open)return;
+ renderShed();shed.showModal();$('closeShed').focus();
+});
+$('closeShed').addEventListener('click',()=>shed.close());
+for(const button of kitButtons)button.addEventListener('click',()=>{
+ if(!shed.open||s.phase==='run')return;
+ const id=button.dataset.kit, buying=id!=='stock'&&!progress.owned.includes(id);
+ if(!T.outfit(progress,id))return;
+ save();dockLabels();renderShed(buying?'Bought and fitted for $'+T.KIT[id].price+'. ':'');
+});
+shed.addEventListener('close',()=>shedButton.focus({preventScroll:true}));
+
+function settingsStage(confirming){
+ $('settingsTitle').textContent=confirming?'Are you sure?':'Settings';
+ $('settingsCopy').textContent=confirming?'This erases your purse, equipment, skills, records, and harbour contracts. You can’t undo it. Your sound setting stays the same.':'Start over with an empty purse, no equipment or skills, and fresh dock records. Harbour contracts reset. Your sound setting won’t change.';
+ $('settingsActions').hidden=confirming;$('restartActions').hidden=!confirming;
+}
+settingsButton.addEventListener('click',()=>{
+ if(s.phase==='run'||settingsDialog.open||shed.open)return;
+ settingsStage(false);settingsDialog.returnValue='';settingsDialog.showModal();$('closeSettings').focus();
+});
+$('closeSettings').addEventListener('click',()=>settingsDialog.close('cancel'));
+$('requestRestart').addEventListener('click',()=>{
+ settingsStage(true);$('cancelRestart').focus();
+});
+$('cancelRestart').addEventListener('click',()=>settingsDialog.close('cancel'));
+settingsDialog.addEventListener('cancel',e=>{
+ e.preventDefault();settingsDialog.close('cancel');
+});
+for(const dialog of [settingsDialog,shed])dialog.addEventListener('click',e=>{
+ if(e.target!==dialog)return;
+ const {left,right,top,bottom}=dialog.getBoundingClientRect();
+ if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)dialog.close('cancel');
+});
+$('confirmRestart').addEventListener('click',()=>{
+ if(!settingsDialog.open||$('restartActions').hidden||s.phase==='run')return;
+ progress=T.restartProgress(progress);save();readyDock();settingsDialog.close('restart');
+});
+settingsDialog.addEventListener('close',()=>{
+ (settingsDialog.returnValue==='restart'?$('launch'):settingsButton).focus({preventScroll:true});
+});
+
+window.addEventListener('keydown',e=>{
+ if(settingsDialog.open||shed.open||e.altKey||e.metaKey||e.ctrlKey||!STOP.includes(e.code))return;
+ if(e.target.closest?.('select,input,textarea,summary'))return;
+ if(e.code==='Enter'&&e.target.closest?.('button,a')&&e.target!==$('launch')&&e.target!==$('bank'))return;
+ if(e.code==='Space'&&e.target.closest?.('a,button')&&document.activeElement!==$('brake'))return;
+ e.preventDefault();
+ if(e.code==='Enter'){if(!e.repeat){if(s.phase==='run')bank();else begin();}return;}
+ if(e.code==='KeyE'){if(!e.repeat)castTow();return;}
+ if(e.code==='KeyR'){if(s.phase==='over'&&!e.repeat)begin();return;}
+ keys.add(e.code);
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+function resetInput(){keys.clear();cursor=null;braking=false;acc=0;oldTime=performance.now();resetThumb();}
+window.addEventListener('blur',resetInput);document.addEventListener('visibilitychange',resetInput);
+function frame(t){
+ now=t/1000;
+ if(!document.hidden){
+  acc+=Math.min(.09,Math.max(0,(t-oldTime)/1000));
+  while(acc>=1/60){T.step(s,1/60,input());acc-=1/60;}
+  events();paint(s,now);if(now>=uiAt){update();uiAt=now+.075;}
+ }
+ oldTime=t;requestAnimationFrame(frame);
+}
+mountMap();soundLabel();readyDock();requestAnimationFrame(frame);
+})();

@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-cutwater-1.css">
-<script defer src="engine-ferry-fuel-1.js"></script>
-<script defer src="play-keel-wash-1.js"></script>
+<link rel="stylesheet" href="towline-sling-harbours-1.css">
+<script defer src="engine-sling-harbours-1.js"></script>
+<script defer src="play-sling-harbours-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -40,6 +40,8 @@
       <select id="harbourSelect">
         <option value="gale">Gale Point</option>
         <option value="cutwater">Cutwater Reach</option>
+        <option value="slingwater" hidden disabled>Slingwater</option>
+        <option value="fiddler" hidden disabled>Fiddler</option>
       </select>
     </label>
     <div class="sheet-actions">
@@ -48,12 +50,13 @@
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
     </div>
   </div>
+  <p id="slingStatus" class="sling-status" hidden></p>
   <p id="chartNotice" class="chart-notice" aria-hidden="true" hidden></p>
 </section>
 <section class="controls" aria-label="Steering and docking">
   <div id="stick" class="stick" aria-label="Touch steering pad"><span id="thumb"></span></div>
   <p id="help" class="help">Steer <kbd>WASD</kbd> <span>or</span> <kbd>↑↓←→</kbd>. Brake <kbd>Space</kbd>.<br><b>Hold and drag the pad or water to steer.</b></p>
-  <div class="buttons"><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" disabled>Bank tow</button></div>
+  <div class="buttons"><button class="cast" id="slingCast" type="button" hidden disabled>Cast</button><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" disabled>Bank tow</button></div>
 </section>
 <footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span></footer>
 </main>
@@ -79,6 +82,11 @@
       <button type="button" data-kit="haul">Buy &amp; fit</button>
     </li>
   </ul>
+  <details class="harbour-jobs skill-book" id="skillBook" hidden>
+    <summary id="skillSummary">Skill tree</summary>
+    <p id="skillCopy">Buy ranks with salvage earnings. Fit one skill alongside your boat kit; switching earned skills is free.</p>
+    <ul class="shed-kit" id="skillRows"></ul>
+  </details>
   <details class="harbour-jobs">
     <summary id="contractSummary">Gale Point contracts · 0/2</summary>
     <p>Unlock Cutwater Reach with two separate runs. Bank with all three hull points and no cargo lost.</p>
