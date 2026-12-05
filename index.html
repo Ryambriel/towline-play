@@ -10,9 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-sling-harbours-1.css">
-<script defer src="engine-sling-harbours-1.js"></script>
-<script defer src="play-sling-harbours-1.js"></script>
+<link rel="stylesheet" href="towline-return-shifts-1.css">
+<script defer src="engine-return-shifts-1.js"></script>
+<link rel="stylesheet" href="skills-tree-return-shifts-1.css">
+<script defer src="skills-tree-return-shifts-1.js"></script>
+<script defer src="play-return-shifts-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -25,7 +27,8 @@
 <div class="hud" aria-label="Run status">
   <div><span>TIDE IN</span><strong id="timer">1:00</strong></div>
   <div><span>ON THE LINE</span><strong id="load">0/5</strong></div>
-  <div><span>TOW VALUE</span><strong id="value">$0</strong></div>
+  <div><span id="towLabel">TOW VALUE</span><strong id="value">$0</strong></div>
+  <div id="shiftMeter" hidden><span>UNLOADED</span><strong id="shiftPaid">$0</strong></div>
   <div class="hull"><span>HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
 </div>
 <section class="chart" aria-label="Harbour chart">
@@ -38,10 +41,11 @@
     <p id="contractNote" class="contract-note" hidden></p>
     <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
       <select id="harbourSelect">
-        <option value="gale">Gale Point</option>
+        <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option></optgroup>
+        <optgroup label="60-second single voyages"><option value="gale">Gale Point</option>
         <option value="cutwater">Cutwater Reach</option>
         <option value="slingwater" hidden disabled>Slingwater</option>
-        <option value="fiddler" hidden disabled>Fiddler</option>
+        <option value="fiddler" hidden disabled>Fiddler</option></optgroup>
       </select>
     </label>
     <div class="sheet-actions">
@@ -68,6 +72,7 @@
   </div>
   <p id="shedCopy">Cash out at a marked dock to fill your purse. Buy equipment once, then fit one setup for your next run.</p>
   <p class="shed-purse" id="shedStatus" role="status" aria-live="polite"></p>
+  <button type="button" id="openSkills" class="tree-entry" aria-haspopup="dialog" hidden>Open skill tree ↗</button>
   <ul class="shed-kit">
     <li>
       <div><h3>Stock</h3><p>Original handling. Always free to fit.</p></div>
@@ -84,7 +89,7 @@
   </ul>
   <details class="harbour-jobs skill-book" id="skillBook" hidden>
     <summary id="skillSummary">Skill tree</summary>
-    <p id="skillCopy">Buy ranks with salvage earnings. Fit one skill alongside your boat kit; switching earned skills is free.</p>
+    <p id="skillCopy">Train Pilotage for handling or Salvage for bigger tows. Rank II opens the next branch; buying a rank fits it immediately. One fitting works at a time. Swap at dock for free.</p>
     <ul class="shed-kit" id="skillRows"></ul>
   </details>
   <details class="harbour-jobs">
