@@ -1,0 +1,555 @@
+/* Towline / harbour physics. A fixed chart makes every attempt comparable. */
+(function(g){
+'use strict';
+const W=800,H=600,ROUND=60, TAU=Math.PI*2;
+const DOCK={id:'west',name:'West Dock',x:117,y:468,r:58,side:'west',plate:['WEST','DOCK']};
+const ROCKS=[
+  [345,230,37],[390,207,42],[439,225,32],[467,267,43],[425,275,32],
+  [670,457,37],[703,485,44],[739,462,35],[647,495,27],
+  [80,117,40],[113,94,30],[65,155,28],[575,79,24],[597,54,31]
+];
+const SALVAGE=[
+  [225,415,20,'crate'],[279,321,25,'sack'],[525,394,38,'bell'],[565,182,45,'bell'],
+  [671,279,62,'motor'],[405,118,49,'motor'],[712,113,40,'crate'],[386,491,30,'sack'],
+  [532,532,43,'drum'],[735,370,65,'motor'],[198,188,35,'crate'],[263,112,45,'sack'],
+];
+const freezeMap=data=>Object.freeze({...data,spawn:Object.freeze(data.spawn),
+ docks:Object.freeze(data.docks.map(d=>Object.freeze({...d,plate:Object.freeze(d.plate)}))),
+ rocks:Object.freeze(data.rocks.map(Object.freeze)),salvage:Object.freeze(data.salvage.map(Object.freeze)),
+ crossings:Object.freeze((data.crossings||[]).map(Object.freeze))});
+const MAPS=Object.freeze({
+ gale:freezeMap({id:'gale',name:'Gale Point',w:W,h:H,spawn:{x:132,y:456,a:-.47},docks:[DOCK],rocks:ROCKS,salvage:SALVAGE}),
+ cutwater:freezeMap({id:'cutwater',name:'Cutwater Reach',w:1160,h:720,spawn:{x:130,y:538,a:-.14},
+  docks:[
+   {id:'ferry',name:'Ferry Slip',x:110,y:540,r:58,side:'west',plate:['FERRY','SLIP']},
+   {id:'rail',name:'Rail Quay',x:1050,y:177,r:62,side:'east',plate:['RAIL','QUAY']}
+  ],
+  rocks:[[215,323,49],[307,350,49],[392,337,52],[483,349,47],[658,343,47],[745,329,49],[828,351,45],
+   [1000,417,51],[1090,403,55],[1107,490,45],[763,101,44],[843,115,35],[91,135,49],[176,103,47],
+   [247,159,42],[457,610,44],[543,601,38]],
+  salvage:[[229,520,26,'crate'],[339,464,34,'sack'],[584,492,52,'drum'],[739,506,65,'motor'],[930,470,79,'motor'],
+   [888,241,51,'crate'],[771,211,57,'sack'],[547,175,74,'drum'],[406,204,57,'motor'],[949,570,42,'sack']],
+  divide:350,crossings:[{x:138,y:350,loadPenalty:4},{x:571,y:350,loadPenalty:12},{x:931,y:350,loadPenalty:0}]
+ }),
+ slingwater:freezeMap({id:'slingwater',name:'Slingwater Mill',w:980,h:650,spawn:{x:127,y:421,a:-.08},
+  summary:'The mill buys canvas bales by springline. Tow the striped bale past the brass post, then slip it between the two green fenders.',
+  labels:[['SALT MARSH',254,145],['MILL RACE',715,263],['FLOUR STORES',830,518]],
+  buoys:[[251,467],[385,463],[736,491]],water:'#365e55',
+  docks:[{id:'steps',name:'Fish Steps',x:105,y:422,r:59,side:'west',plate:['FISH','STEPS']},
+         {id:'stores',name:'Flour Stores',x:886,y:432,r:52,side:'east',plate:['FLOUR','STORES']}],
+  rocks:[[85,143,51],[161,115,43],[240,95,36],[407,180,31],[468,150,50],[663,161,41],[837,170,39],
+         [808,552,32],[745,572,45],[397,575,40],[303,548,30],[543,523,26],[642,278,23],[687,427,20]],
+  salvage:[[233,410,47,'crate'],[227,319,28,'sack'],[498,320,49,'drum'],[553,453,55,'bell'],
+           [780,342,61,'motor'],[676,508,53,'drum'],[360,241,46,'sack']],
+  sling:rig('mill','Canvas bale','Mill chute','#cf9a43',455,409,41,667,367,1,0,50,168,1.04,1,0,0)
+ }),
+ fiddler:freezeMap({id:'fiddler',name:'Fiddler’s Elbow',w:1190,h:780,spawn:{x:131,y:574,a:-.18},
+  summary:'A herring float and a crooked tide. Pass the Elbow post, feather the turn and cast north through the narrow jaws. The cross-ebb sets loose freight east.',
+  labels:[['HOOK BANK',334,267],['THE ELBOW',681,546],['HERRING STAITH',843,215],['SALT HOUSE',923,650]],
+  buoys:[[318,597],[447,502],[568,418],[885,477],[937,390]],water:'#284d64',
+  docks:[{id:'net',name:'Net Wharf',x:103,y:576,r:58,side:'west',plate:['NET','WHARF']},
+         {id:'ice',name:'Ice House',x:1090,y:301,r:52,side:'east',plate:['ICE','HOUSE']}],
+  rocks:[[178,375,53],[261,349,52],[342,344,37],[414,358,33],[473,239,48],[547,230,32],[759,544,40],
+         [820,568,42],[883,548,29],[922,382,42],[978,426,36],[785,293,22],[633,283,22],[647,135,40],
+         [624,683,43],[470,657,46],[1011,131,36],[951,119,40]],
+  salvage:[[251,552,67,'drum'],[340,452,49,'crate'],[485,551,62,'bell'],[618,421,73,'motor'],
+           [875,310,83,'sack'],[839,176,91,'motor'],[1008,590,66,'crate'],[528,310,68,'sack']],
+  sling:rig('elbow','Iced herring','Smokehouse jaws','#7cc3d9',681,482,45,708,260,0,-1,32,282,1.02,-1,52,0)
+ }),
+ cable:freezeMap({id:'cable',name:'Cable Sound',w:1760,h:940,round:90,expedition:true,water:'#294f53',
+  spawn:{x:135,y:598,a:-.04},docks:[{id:'spool',name:'Spool Quay',x:110,y:600,r:60,side:'west',plate:['SPOOL','QUAY']}],
+  summary:'One quay, two choices. Sweep the buoy line for easy freight or run east past the cable towers for heavier pay. Nothing sells out there. Bring it all back to Spool Quay.',
+  labels:[['THE HOME LEAD',346,673],['NORTH OF THE CABLE',1070,297],['CUT ENDS',1486,500],['WIRE BANK',835,738]],
+  buoys:[[340,650],[581,638],[734,525],[1124,490],[1320,585]],
+  rocks:[[340,290,54],[424,267,48],[483,293,40],[510,337,31],[745,348,60],[813,327,50],[887,310,36],
+   [726,735,52],[807,754,48],[897,743,42],[986,733,30],[1100,167,62],[1204,157,49],[1269,186,40],
+   [1240,419,36],[1326,397,41],[1354,778,58],[1429,800,44],[1646,314,50],[1609,366,33],[305,839,43]],
+  salvage:[[265,600,22,'crate'],[439,556,33,'sack'],[626,563,46,'drum'],[620,440,58,'bell'],[972,534,89,'crate'],
+   [1105,365,119,'motor'],[1398,291,157,'motor'],[1505,547,174,'drum'],[1485,654,142,'bell'],[1134,668,96,'sack'],
+   [943,188,108,'crate'],[529,796,57,'sack'],[1573,150,186,'motor'],[982,867,94,'crate']]
+ }),
+ lantern:freezeMap({id:'lantern',name:'Lantern Narrows',w:1590,h:1310,round:90,expedition:true,water:'#364f60',
+  spawn:{x:143,y:1061,a:-.25},docks:[{id:'wick',name:'Wick Landing',x:110,y:1070,r:65,side:'west',plate:['WICK','LANDING']}],
+  summary:'The lower reach carries cheap stores. Thread the central narrows for the bell cargo above the islands, or tow the long way round their eastern tip. Wick Landing is the only buyer.',
+  labels:[['LOWER REACH',455,1122],['THE NARROWS',730,695],['EAST ABOUT',1400,829],['BELL WATER',911,235],['LAMP BLACK',295,370]],
+  buoys:[[499,972],[615,829],[747,652],[775,506],[1284,698],[1397,568],[492,387]],
+  rocks:[[175,771,51],[265,721,58],[363,690,61],[472,670,59],[578,650,54],[618,587,35],
+   [874,633,56],[965,653,57],[1060,674,54],[1147,713,51],[1208,737,37],
+   [314,333,63],[397,288,46],[574,305,55],[625,261,33],[996,361,45],[1092,380,53],[1166,411,36],
+   [1190,974,68],[1280,1004,51],[831,1115,53],[897,1138,39],[805,78,45],[1250,141,48],[1432,358,48]],
+  salvage:[[280,1040,25,'sack'],[467,946,38,'crate'],[626,896,52,'drum'],[514,810,67,'sack'],[720,600,98,'motor'],
+   [796,442,128,'drum'],[646,385,153,'bell'],[824,207,212,'motor'],[1123,200,221,'bell'],[1324,493,178,'crate'],
+   [1410,810,114,'motor'],[1110,874,85,'sack'],[658,1205,68,'crate'],[219,470,133,'drum'],[415,159,197,'motor']]
+ }),
+});
+const JOBS=Object.freeze(['bells','motors']);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const angleTo=(x,y)=>Math.atan2(y,x);
+const deltaAngle=(a,b)=>((a-b+Math.PI*3)%TAU)-Math.PI;
+const CARGO={crate:14,sack:13,drum:16,motor:17,bell:16};
+const BELL_PAIR=45, FERRY_FUEL=50;
+const TUG_RADIUS=11, TOW_IMPACT_SPEED=32;
+const KIT=Object.freeze({
+ stock:Object.freeze({name:'Stock',price:0,speed:1,speedDrag:.16,turnDrag:.20,slowTurn:0}),
+ rudder:Object.freeze({name:'Harbour Rudder',price:150,speed:.90,speedDrag:.16,turnDrag:.20,slowTurn:.30}),
+ haul:Object.freeze({name:'Haul Gear',price:260,speed:1,speedDrag:.105,turnDrag:.26,slowTurn:0})
+});
+const EXTRAS=Object.freeze(['rudder','haul']);
+// Optional post-and-slip contracts. Only the two marked charts instantiate a rig.
+function rig(id,freight,name,colour,px,py,orbit,gx,gy,nx,ny,half,price,rate,sign,ax,ay){
+ return Object.freeze({id,freight,name,colour,post:Object.freeze({x:px,y:py}),orbit,
+  gate:Object.freeze({x:gx,y:gy,nx,ny,half}),markedId:0,price,rate,sign,ax,ay,
+  capture:orbit+15,releaseSpeed:id==='mill'?225:245,unlock:id==='mill'?'Bank any tow in Cutwater Reach.':'Land the mill cast and bank its ticket.'});
+}
+const isSlingId=id=>id==='slingwater'||id==='fiddler';
+function canSailPort(p,id){
+ if(id==='gale')return true;
+ if(id==='cable')return true;
+ if(id==='lantern')return (p.surveyBest?.cable||0)>=300;
+ if(!canSailReach(p))return false;
+ if(id==='cutwater')return true;
+ if(!(p.reachBest>0))return false;
+ if(id==='slingwater')return true;
+ return id==='fiddler'&&p.slingStamps?.includes('slingwater')===true;
+}
+function loadSlingProgress(p,data){
+ // Keep legacy saves byte-shape compatible until the skipper uses this district.
+ if(!canSailPort(p,'slingwater'))return p;
+ p.slingStamps=[];p.slingBest={slingwater:0,fiddler:0};
+ for(const id of ['slingwater','fiddler']){
+  if(!canSailPort(p,id))continue;
+  p.slingBest[id]=cash(data.slingBest?.[id]);
+  if(Array.isArray(data.slingStamps)&&data.slingStamps.includes(id)&&p.slingBest[id]>=MAPS[id].sling.price)p.slingStamps.push(id);
+ }
+ if(isSlingId(data.port)&&canSailPort(p,data.port))p.port=data.port;
+ if(!p.slingStamps.length&&!p.slingBest.slingwater&&!p.slingBest.fiddler){delete p.slingStamps;delete p.slingBest;}
+ return p;
+}
+function restoreSurvey(p,data){
+ const cable=cash(data.surveyBest?.cable);
+ if(cable)p.surveyBest={cable,lantern:cable>=300?cash(data.surveyBest?.lantern):0};
+ if((data.port==='cable'||data.port==='lantern')&&canSailPort(p,data.port))p.port=data.port;
+ return p;
+}
+function portBest(p,id){if(MAPS[id]?.expedition)return p.surveyBest?.[id]||0;return isSlingId(id)?p.slingBest?.[id]||0:id==='cutwater'?p.reachBest:p.best;}
+function awardSling(s,p){
+ const id=s.map.id;p.slingBest||={slingwater:0,fiddler:0};p.slingStamps||=[];
+ p.slingBest[id]=Math.max(p.slingBest[id]||0,s.score);
+ if(s.tickets.length&&!p.slingStamps.includes(id)){p.slingStamps.push(id);s.slingStamp=id;}
+}
+function setupSling(s){
+ if(!s.map.sling)return s;
+ s.flights=[];s.spring=null;s.tickets=[];s.slingStamp='';
+ s.floats[s.map.sling.markedId].marked=true;
+ return s;
+}
+const receiptTotal=s=>s.tickets?.reduce((n,t)=>n+t.value,0)||0;
+// A post catches a passing marked freight at the outside of its swing. This
+// is an optional berth, not aim assist: the jaw tests a loose body's crossing.
+function springPulse(s,dt,input){
+ const r=s.map.sling;if(!r)return;
+ if(!s.spring&&!s.flights.length){
+  const idx=s.cargo.findIndex(c=>c.marked&&distance(c,r.post)<=r.capture);
+  if(idx>=0){
+   const c=s.cargo.splice(idx,1)[0],dx=c.x-r.post.x,dy=c.y-r.post.y,d=Math.hypot(dx,dy);
+   s.spring={c,angle:Math.atan2(dy,dx),radius:Math.max(5,d),rate:r.rate,t:0};
+   signal(s,'spring',{kind:c.kind,name:r.freight});
+  }
+ }
+ const z=s.spring;
+ if(z){
+  z.t+=dt;
+  // Holding brake feathers the fixed capstan, it does not freeze time.
+  z.rate+=(r.rate*(input.brake?.46:1)-z.rate)*Math.min(1,dt*5);
+  z.angle+=z.rate*r.sign*dt;
+  z.radius+=(r.orbit-z.radius)*Math.min(1,dt*4);
+  z.c.x=r.post.x+Math.cos(z.angle)*z.radius;z.c.y=r.post.y+Math.sin(z.angle)*z.radius;
+  z.c.a=z.angle+Math.PI*.5*r.sign;
+ }
+ for(let i=s.flights.length-1;i>=0;i--){
+  const f=s.flights[i],c=f.c,ox=f.x,oy=f.y,old={x:ox,y:oy};
+  // Linear drag with constant cross-ebb acceleration; analytic path is
+  // invariant to substepping. Sweep every rock, fender and gate each frame.
+  const drag=.35,k=Math.exp(-drag*dt),t=(1-k)/drag;
+  const nx=ox+f.vx*t+r.ax*(dt-t)/drag,ny=oy+f.vy*t+r.ay*(dt-t)/drag;
+  f.vx=f.vx*k+r.ax*t;f.vy=f.vy*k+r.ay*t;
+  const end={x:nx,y:ny},gate=r.gate,pad=c.r*.48;
+  let stop=2;
+  for(const [x,y,rr] of s.map.rocks)stop=Math.min(stop,sweepCircle(old,end,x,y,rr+pad));
+  // Fender tips printed just outside the clear width are physical.
+  for(const side of [-1,1]){
+   const off=(gate.half+5)*side;
+   stop=Math.min(stop,sweepCircle(old,end,gate.x-gate.ny*off,gate.y+gate.nx*off,5+pad));
+  }
+  for(const [o,n,lo,hi] of [[ox,nx,18,s.map.w-18],[oy,ny,18,s.map.h-18]]){
+   if(n<lo&&n!==o)stop=Math.min(stop,(lo-o)/(n-o));
+   if(n>hi&&n!==o)stop=Math.min(stop,(hi-o)/(n-o));
+  }
+  const along=p=>(p.x-gate.x)*gate.nx+(p.y-gate.y)*gate.ny, a=along(old),b=along(end);
+  let hit=2, cross=Infinity;
+  if(a<0&&b>=0){
+   const t=-a/(b-a),x=ox+(nx-ox)*t,y=oy+(ny-oy)*t;
+   cross=Math.abs(-(x-gate.x)*gate.ny+(y-gate.y)*gate.nx);
+   if(cross<=gate.half-pad)hit=t;
+  }
+  f.x=nx;f.y=ny;f.a=Math.atan2(f.vy,f.vx);f.age+=dt;
+  if(hit<=1&&hit<stop){
+   const precision=cross<=(gate.half-pad)*.24?fitValue(s,'chalk'):0;
+   const value=r.price+precision;
+   s.tickets.push({id:c.id,value,name:r.freight,...(precision?{precision}:{})});s.flights.splice(i,1);
+   signal(s,'castLand',{amount:value,name:r.name,...(precision?{precision}:{})});continue;
+  }
+  if(stop<=1||f.age>=2.15){
+   const t=Math.max(0,Math.min(1,stop)-.005);
+   c.x=clamp(ox+(nx-ox)*t,20,s.map.w-20);c.y=clamp(oy+(ny-oy)*t,20,s.map.h-20);
+   // A grounded crate floats just outside the obstacle and can be re-hitched.
+   for(let j=0;j<4;j++){const rock=colliding(s.map,c,c.r+1);if(!rock)break;
+    const dx=c.x-rock[0],dy=c.y-rock[1],d=Math.hypot(dx,dy)||1;
+    c.x=clamp(rock[0]+dx/d*(rock[2]+c.r+2),20,s.map.w-20);
+    c.y=clamp(rock[1]+dy/d*(rock[2]+c.r+2),20,s.map.h-20);}
+   c.cool=.8;c.snag=0;c.warned=false;c.impactReady=false;s.floats.push(c);s.flights.splice(i,1);
+   signal(s,'castMiss',{name:r.freight});continue;
+  }
+ }
+}
+function sweepCircle(p,q,x,y,r){
+ const a=p.x-x,b=p.y-y,dx=q.x-p.x,dy=q.y-p.y,A=dx*dx+dy*dy,C=a*a+b*b-r*r;
+ if(C<=0)return 0;if(!A)return 2;
+ const B=a*dx+b*dy,D=B*B-A*C;if(D<0)return 2;
+ const t=(-B-Math.sqrt(D))/A;return t>=0&&t<=1?t:2;
+}
+function castVector(s){
+ const r=s.map.sling,z=s.spring;
+ return {vx:-Math.sin(z.angle)*r.sign*r.releaseSpeed,vy:Math.cos(z.angle)*r.sign*r.releaseSpeed};
+}
+function castGuide(s){
+ const r=s.map.sling;if(!r)return {ready:false,label:'Cast off',detail:''};
+ if(s.spring&&s.phase==='run'){
+  const z=s.spring,{vx,vy}=castVector(s),from={x:z.c.x,y:z.c.y};
+  return {ready:true,label:'Cast off',detail:'Brake to slow the swing. Slip the line toward '+r.name+'.',from,
+   to:{x:from.x+vx*.32,y:from.y+vy*.32},precisionBonus:fitValue(s,'chalk')};
+ }
+ const detail=s.tickets?.length?'Ticket aboard. Bank at either dock.':s.flights?.length?'Freight is running free.':s.cargo.some(c=>c.marked)?'Tow the striped freight past the spring post.':'Hook the striped '+r.freight.toLowerCase()+'.';
+ return {ready:false,label:s.tickets?.length?'Ticket aboard':'Cast off',detail};
+}
+function castOff(s){
+ if(s.phase!=='run'||!s.map.sling||!s.spring)return false;
+ const z=s.spring,c=z.c,{vx,vy}=castVector(s);
+ s.flights.push({c,x:c.x,y:c.y,vx,vy,age:0,a:Math.atan2(vy,vx),r:c.r,kind:c.kind,marked:true});
+ s.spring=null;signal(s,'castOff',{name:s.map.sling.freight});return true;
+}
+
+const isKit=id=>typeof id==='string'&&Object.hasOwn(KIT,id);
+const cash=value=>(typeof value==='number'||typeof value==='string')&&Number.isSafeInteger(Number(value))?Math.max(0,Number(value)):0;
+const canSailReach=progress=>JOBS.every(id=>progress.contracts.includes(id));
+function loadProgress(raw){
+ let data={};
+ try{data=JSON.parse(raw)||{};}catch{}
+ const owned=EXTRAS.filter(id=>Array.isArray(data.owned)&&data.owned.includes(id));
+ const contracts=JOBS.filter(id=>Array.isArray(data.contracts)&&data.contracts.includes(id));
+ const unlocked=JOBS.every(id=>contracts.includes(id));
+ const railBest=cash(data.railBest);
+ return restoreSurvey(loadSlingProgress({...readTraining(data),best:cash(data.best),reachBest:unlocked?cash(data.reachBest):0,sound:data.sound===true,purse:cash(data.purse),owned,
+  equipped:owned.includes(data.equipped)?data.equipped:'stock',contracts,port:unlocked&&data.port==='cutwater'?'cutwater':'gale',
+  railBest:unlocked&&railBest<=ROUND*10?railBest:0},data),data);
+}
+function restartProgress(progress){return {...loadProgress('{}'),sound:progress.sound};}
+// Boat shed: every trained rank contributes alongside the selected hull kit.
+const FITTINGS=Object.freeze([
+ {id:'brake',name:'Band Brake',branch:'Pilotage',prices:[95,230,525],values:[20,35,50],
+  effect:v=>'Brake '+v+'% harder while holding Brake.'},
+ {id:'snub',name:'Snubbing Drum',branch:'Pilotage',prices:[390,690,1120],values:[12,23,35],
+  needs:'brake',kit:'rudder',effect:v=>'Recover a snag for '+(v/100).toFixed(2)+'s longer before the line parts.'},
+ {id:'helm',name:'Hinge Rudder',branch:'Pilotage',prices:[420,730,1160],values:[30,55,85],needs:'brake',kit:'rudder',
+  effect:v=>'With cargo, turn '+v+'% faster while holding Brake. Release to drive normally.'},
+ {id:'pilot',name:'Homewater Prop',branch:'Pilotage',prices:[890,1540,2490],values:[12,20,30],needs:'helm',kit:'rudder',
+  effect:v=>'Tow toward your departure quay for +'+v+'% speed. The boost cuts out on a cross-heading.'},
+ {id:'fender',name:'Cork Fenders',branch:'Pilotage',prices:[660,1180,1960],values:[1,2,3],needs:'snub',kit:'rudder',
+  effect:v=>'On timed expeditions, collisions dock '+(10-v)+'% of each crate’s value instead of 10%. Hull damage is unchanged.'},
+ {id:'screw',name:'Light Screw',branch:'Pilotage',prices:[1260,2180,3550],values:[10,17,25],needs:'pilot',kit:'rudder',
+  effect:v=>'With an empty line, accelerate '+v+'% faster. Top speed is unchanged.'},
+ {id:'chalk',name:'Chalk Line',branch:'Pilotage',prices:[650,1050,1690],values:[20,35,55],needs:'fender',kit:'rudder',
+  effect:v=>'Land a slingshot cast through the middle quarter of the receiver’s clear opening to add $'+v+' to the ticket. Bank it to get paid.'},
+ {id:'hook',name:'Gathering Hook',branch:'Salvage',prices:[115,265,550],values:[4,7,10],
+  effect:v=>'Pick up floating cargo from '+v+' more chart units away.'},
+ {id:'clutch',name:'Tow Clutch',branch:'Salvage',prices:[450,790,1250],values:[12,22,32],
+  needs:'hook',kit:'haul',effect:v=>'With 2+ pieces, cut the speed penalty from tow weight by '+v+'%.'},
+ {id:'rack',name:'Tandem Rack',branch:'Salvage',prices:[490,820,1330],values:[1,2,3],needs:'hook',kit:'haul',
+  effect:v=>'Add '+v+' tow slot'+(v>1?'s':'')+' (shift: '+(8+v)+', sprint: '+(5+v)+'). Long tows still steer wide.'},
+ {id:'bond',name:'Survey Bond',branch:'Salvage',prices:[820,1480,2320],values:[15,25,40],needs:'rack',kit:'haul',
+  effect:v=>'On single-quay expeditions, bank $100+ pieces with an undamaged hull for '+v+'% extra on those pieces.'},
+ {id:'recovery',name:'Recovery Reel',branch:'Salvage',prices:[680,1260,2040],values:[25,45,65],needs:'clutch',kit:'haul',
+  effect:v=>'Rehook dropped cargo '+(v/100).toFixed(2)+'s sooner. You still have to sail back for it.'},
+ {id:'hawser',name:'Short Hawser',branch:'Salvage',prices:[1310,2260,3680],values:[4,8,12],needs:'bond',kit:'haul',
+  effect:v=>'Shorten each length of towline by '+v+'%. Cargo still swings and can snag.'},
+ {id:'manifest',name:'Mixed Manifest',branch:'Salvage',prices:[940,1540,2300],values:[40,70,105],needs:'recovery',kit:'haul',
+  effect:v=>'Earn $'+v+' once per timed shift by unloading all five cargo types together with full hull.'}
+].map(f=>Object.freeze({...f,prices:Object.freeze(f.prices),values:Object.freeze(f.values)})));
+const fitting=id=>FITTINGS.find(f=>f.id===id);
+const rankOf=(p,f)=>{const n=p?.skills?.[f.id];return Number.isInteger(n)&&n>=1&&n<=f.values.length?n:0;};
+function readTraining(data){
+ // Leave legacy and new untaught boats byte-for-byte equivalent on load.
+ const skills={};
+ for(const f of FITTINGS){
+  const rank=rankOf(data,f);
+  if(!rank)continue;
+  if(f.needs&&(!(skills[f.needs]>=2)||!Array.isArray(data.owned)||!data.owned.includes(f.kit)))continue;
+  skills[f.id]=rank;
+ }
+ if(!Object.keys(skills).length)return {};
+ // Old saves may name one fitted skill; all saved ranks now work together.
+ return {skills};
+}
+function skillBoard(progress){
+ const funds=cash(progress?.purse);
+ return Object.freeze(FITTINGS.map(f=>{
+  const rank=rankOf(progress,f),maxRank=f.prices.length,nextPrice=f.prices[rank]??null;
+  const requirements=f.needs?fitting(f.needs).name+' II + '+KIT[f.kit].name:'';
+  const missing=[];
+  if(f.needs&&rankOf(progress,fitting(f.needs))<2)missing.push(fitting(f.needs).name+' II');
+  if(f.kit&&!progress?.owned?.includes(f.kit))missing.push(KIT[f.kit].name);
+  const lockedReason=missing.length?'Needs '+missing.join(' + ')+'.':'';
+  return Object.freeze({id:f.id,name:f.name,branch:f.branch,rank,maxRank,nextPrice,
+   needs:f.needs||null,active:rank>0,requirements,lockedReason,
+   canBuy:nextPrice!==null&&!lockedReason&&funds>=nextPrice,
+   shortfall:nextPrice!==null?Math.max(0,nextPrice-funds):0,
+   currentEffect:rank?f.effect(f.values[rank-1]):'',nextEffect:rank<maxRank?f.effect(f.values[rank]):''});
+ }));
+}
+function buySkill(progress,id){
+ const row=skillBoard(progress).find(r=>r.id===id);
+ if(!row?.canBuy||!Number.isSafeInteger(progress.purse))return false;
+ progress.purse-=row.nextPrice;
+ progress.skills={...progress.skills,[id]:row.rank+1};
+ return true;
+}
+function applySkills(s,progress){
+ // Snapshot every rank at launch; never alter physics in an active tow.
+ if(s.phase!=='ready')return s;
+ const effects={};
+ for(const f of FITTINGS){const rank=rankOf(progress,f);if(rank)effects[f.id]=f.values[rank-1];}
+ if(Object.keys(effects).length)s.skillEffects=Object.freeze(effects);
+ else delete s.skillEffects;
+ return s;
+}
+const fitValue=(s,id)=>s.skillEffects?.[id]??0;
+function outfit(progress,id){
+ if(!isKit(id)||progress.equipped===id)return false;
+ if(id!=='stock'&&!progress.owned.includes(id)){
+  if(progress.purse<KIT[id].price)return false;
+  progress.purse-=KIT[id].price;
+  progress.owned.push(id);
+ }
+ progress.equipped=id;
+ return true;
+}
+// Cash goes into the purse on the dock tap, not when the shift ends. posted
+// is a per-voyage watermark: duplicate event dispatch never credits the lot twice.
+function creditDeposit(p,s){
+ if(!s.map.expedition||!canSailPort(p,s.map.id)||!Number.isSafeInteger(s.deposited)||s.deposited<=s.posted)return 0;
+ const delta=s.deposited-s.posted;
+ p.purse=Math.min(Number.MAX_SAFE_INTEGER,p.purse+delta);
+ p.surveyBest||={cable:0,lantern:0};p.surveyBest[s.map.id]=Math.max(p.surveyBest[s.map.id]||0,s.deposited);
+ s.posted=s.deposited;return delta;
+}
+function creditBank(progress,s){
+ if(s.map.expedition||s.phase!=='over'||s.reason!=='bank'||s.credited||s.score<=0||!canSailPort(progress,s.map.id))return 0;
+ s.credited=true;
+ progress.purse=Math.min(Number.MAX_SAFE_INTEGER,progress.purse+s.score);
+ const key=s.map.id==='cutwater'?'reachBest':'best';
+ if(isSlingId(s.map.id))awardSling(s,progress);else progress[key]=Math.max(progress[key],s.score);
+ if(s.map.id==='cutwater'&&s.berth?.id==='rail'&&s.cashCount>=4&&s.hull===3&&s.dropped===0){
+  // Round up to a tenth so a receipt never claims a faster time than the run.
+  s.railTime=Math.max(1,Math.ceil(s.t*10-1e-9));
+  s.railRecord=!progress.railBest||s.railTime<progress.railBest;
+  if(s.railRecord)progress.railBest=s.railTime;
+ }
+ if(s.map.id==='gale'&&s.hull===3&&s.dropped===0){
+  const jobs=[s.pairBonus>0,s.cargo.length>=4&&s.cargo.some(c=>c.id===4)&&s.cargo.some(c=>c.id===9)];
+  const stamp=JOBS.find((id,i)=>jobs[i]&&!progress.contracts.includes(id));
+  if(stamp){progress.contracts.push(stamp);progress.contracts.sort();s.stamp=stamp;}
+ }
+ return s.score;
+}
+function newRun(kit='stock',port='gale'){
+  const map=Object.hasOwn(MAPS,port)?MAPS[port]:MAPS.gale;
+  return setupSling({map,phase:'ready',t:0,b:{...map.spawn,speed:0},cargo:[],
+    floats:map.salvage.map(([x,y,v,kind],id)=>({x,y,v,kind,id,r:CARGO[kind],cool:0})),hull:3,cool:0,score:0,bonus:0,pairBonus:0,fuelBonus:0,
+    events:[],dropped:0,reason:'',wreckSource:'',cashCount:0,kit:isKit(kit)?kit:'stock',credited:false,berth:null,stamp:'',
+    railTime:0,railRecord:false,...(map.expedition?{deposited:0,delivered:0,trips:0,posted:0,forfeit:0}:{})});
+}
+function start(s){ if(s.phase==='ready')s.phase='run';return s; }
+function signal(s,type,detail={}){s.events.push({type,...detail});}
+const towLimit=s=>(s.map.expedition?8:5)+fitValue(s,'rack');
+const manifestKinds=['crate','sack','drum','bell','motor'];
+function manifest(s){
+ const rate=fitValue(s,'manifest');
+ if(!rate||!s.map.expedition||s.manifestPaid||s.hull!==3)return null;
+ const aboard=new Set(s.cargo.map(c=>c.kind)), count=manifestKinds.filter(k=>aboard.has(k)).length;
+ return {count,bonus:count===manifestKinds.length?rate:0};
+}
+function payout(s,includeManifest=true){
+ const amount=s.cargo.reduce((t,c)=>t+c.v,receiptTotal(s));
+ const bonus=s.cargo.length>=3?10*(s.cargo.length-2):0;
+ const pairBonus=s.cargo.filter(c=>c.kind==='bell').length===2?BELL_PAIR:0;
+ const rate=s.map.expedition&&s.hull===3?fitValue(s,'bond'):0;
+ const surveyBonus=rate?Math.floor(s.cargo.reduce((v,c)=>v+(c.v>=100?c.v:0),0)*rate/100):0;
+ const manifestBonus=includeManifest?(manifest(s)?.bonus||0):0;
+ return {amount,bonus,pairBonus,...(surveyBonus?{surveyBonus}:{}),...(manifestBonus?{manifestBonus}:{}),total:amount+bonus+pairBonus+surveyBonus+manifestBonus};
+}
+// A berth order is quoted on the current tow, not granted on hook or on arrival.
+function quoteAt(s,berth){
+ const p=payout(s);
+ const fuelBonus=s.map.id==='cutwater'&&berth?.id==='ferry'&&s.cargo.some(c=>c.kind==='drum')?FERRY_FUEL:0;
+ return {...p,fuelBonus,total:p.total+fuelBonus};
+}
+function bankBerth(s){return s.phase==='run'&&(s.cargo.length>0||s.tickets?.length)?s.map.docks.find(d=>distance(s.b,d)<d.r)||null:null;}
+function canBank(s){return bankBerth(s)!==null;}
+function targetBerth(s){
+ const {b,map}=s;
+ return bankBerth(s)||map.docks.reduce((best,d)=>{
+  // Do not send a long tow across the breakwater just because the quay
+  // appears closer on the other side. Compare approaches to chart openings.
+  const sameSide=!map.crossings.length||(b.y>=map.divide)===(d.y>=map.divide);
+  const cost=sameSide?distance(b,d):Math.min(...map.crossings.map(c=>distance(b,c)+distance(c,d)+c.loadPenalty*s.cargo.length));
+  return cost<best.cost?{dock:d,cost}:best;
+ },{dock:map.docks[0],cost:Infinity}).dock;
+}
+// Bearing refers to the chart, not the bow. Do not reveal a path around rocks.
+function dockCall(s){
+ const target=targetBerth(s);
+ if(s.map.sling&&s.phase!=='over'&&!s.cargo.length&&!s.tickets.length)return {label:'Bank tow',detail:castGuide(s).detail,ready:false,target};
+ if(s.phase!=='run'||(!s.cargo.length&&!s.tickets?.length))return {label:'Bank tow',detail:s.map.expedition?'Collect salvage. Only '+s.map.docks[0].name+' pays for it.':s.map.id==='gale'?'Collect salvage, then bring the tug to West Dock.':'Collect salvage, then bank at Ferry Slip or Rail Quay.',ready:false,target};
+ const {total,fuelBonus,manifestBonus}=quoteAt(s,target),mix=manifest(s);
+ const mixNote=manifestBonus?' Mixed Manifest +$'+manifestBonus+'.':mix?' Mixed Manifest: '+mix.count+'/5 cargo types.':'';
+ if(canBank(s)&&s.map.expedition)return {label:'Unload $'+total,detail:'Unload $'+total+' at '+target.name+'. The clock keeps running.'+mixNote,ready:true,target};
+ if(canBank(s))return {label:'Bank $'+total,detail:fuelBonus?'At Ferry Slip. Bank $'+total+' including $'+fuelBonus+' for fuel.':'At '+target.name+'. Cash out $'+total+' now or sail for more.',ready:true,target};
+ const sector=(Math.round(Math.atan2(target.y-s.b.y,target.x-s.b.x)/(Math.PI/4))+8)%8;
+ const bearing=['east','southeast','south','southwest','west','northwest','north','northeast'][sector];
+ return {label:(s.map.id==='gale'?'Dock':target.name)+' '+['→','↘','↓','↙','←','↖','↑','↗'][sector],detail:target.name+' is '+bearing+'. Enter its dashed circle to bank $'+total+'.'+mixNote,ready:false,target};
+}
+function finish(s,reason){
+ if(s.phase!=='run')return false;
+ if(reason==='bank'){
+  const berth=bankBerth(s);
+  if(!berth)return false;
+  s.berth=berth;
+  const p=quoteAt(s,berth);
+  if(s.map.expedition){
+   const count=s.cargo.length;s.deposited+=p.total;s.trips++;s.delivered+=count;s.cargo=[];
+   if(p.manifestBonus)s.manifestPaid=true;
+   signal(s,'deposit',{amount:p.total,count,bonus:p.surveyBonus||0,...(p.manifestBonus?{manifestBonus:p.manifestBonus}:{})});return true;
+  }
+  s.fuelBonus=p.fuelBonus;if(p.surveyBonus)s.surveyBonus=p.surveyBonus;s.score=p.total;s.bonus=p.bonus;s.pairBonus=p.pairBonus;s.cashCount=s.cargo.length+(s.tickets?.length||0);
+ }
+ if(s.map.expedition){s.forfeit=payout(s,false).total;s.cargo=[];s.score=s.deposited;}
+ s.phase='over';s.reason=reason; signal(s,'result',{reason});return true;
+}
+function rack(s){
+ const last=s.cargo.at(-1), b=s.b;
+ return last?{x:last.x,y:last.y}:{x:b.x-Math.cos(b.a)*17,y:b.y-Math.sin(b.a)*17};
+}
+function colliding(map,p,r){return map.rocks.find(([x,y,rr])=>Math.hypot(p.x-x,p.y-y)<rr+r);}
+function bump(s,source){
+ if(s.cool>0)return;
+ let damage=0;
+ if(s.map.expedition){for(const c of s.cargo){const old=c.v;c.v=Math.max(1,old-Math.max(1,Math.round(old*(10-fitValue(s,'fender'))/100)));damage+=old-c.v;}}
+ s.hull--;s.cool=1.15;signal(s,'bump',{source,damage});
+ if(s.hull===0){s.wreckSource=source;finish(s,'wreck');}
+}
+function bumpTow(s,oldX,oldY,dt){
+ const b=s.b, vx=b.x-oldX,vy=b.y-oldY;
+ if(dt<=0||Math.hypot(vx,vy)<TOW_IMPACT_SPEED*dt)return;
+ for(const c of s.cargo){
+   if(!c.impactReady)continue;
+   const x=c.x-oldX,y=c.y-oldY,len=Math.hypot(x,y);
+   const reach=TUG_RADIUS+c.r*.85;
+   // Require a fresh, closing impact by the tug, not idle overlap or the rope
+   // shifting the crate later in the step.
+   if(len<reach||distance(b,c)>reach||(vx*x+vy*y)<TOW_IMPACT_SPEED*dt*len)continue;
+   b.x=oldX;b.y=oldY;b.speed=Math.min(b.speed,19);
+   bump(s,'tow');
+   return;
+ }
+}
+function step(s,dt,input={}){
+ if(s.phase!=='run')return s;
+ dt=clamp(dt,0,.05);
+ s.t+=dt;s.cool=Math.max(0,s.cool-dt);
+ const tide=s.map.round||ROUND;
+ if(s.t>=tide-1e-6){s.t=tide;finish(s,'time');return s;}
+ const b=s.b, n=s.cargo.length, kit=KIT[s.kit], map=s.map, {w:W,h:H}=map;
+ const oldX=b.x,oldY=b.y;
+ const ix=+input.x||0, iy=+input.y||0, amount=clamp(Math.hypot(ix,iy),0,1);
+ if(amount>.025){
+   const slowTurn=1+kit.slowTurn*Math.max(0,1-b.speed/45);
+   const sweep=n&&input.brake?1+fitValue(s,'helm')/100:1;
+   const a=angleTo(ix,iy), turn=(3.95*slowTurn*sweep/(1+n*kit.turnDrag))*dt;
+   b.a+=clamp(deltaAngle(a,b.a),-turn,turn); b.a=deltaAngle(b.a,0);
+ }
+ const towDrag=kit.speedDrag*(n>=2?1-fitValue(s,'clutch')/100:1);
+ const home=map.docks[0],boost=n&&fitValue(s,'pilot')&&Math.abs(deltaAngle(b.a,angleTo(home.x-b.x,home.y-b.y)))<=Math.PI/4?1+fitValue(s,'pilot')/100:1;
+ const goal=input.brake?0:(amount>0.025? (124*kit.speed*boost/(1+n*towDrag))*(.10+.90*amount) : 0);
+ const accel=input.brake?390*(1+fitValue(s,'brake')/100):amount>0?244*(n?1:1+fitValue(s,'screw')/100)/(1+n*.10):112;
+ b.speed+=clamp(goal-b.speed,-accel*dt,accel*dt);
+ b.x=clamp(b.x+Math.cos(b.a)*b.speed*dt,19,W-19);
+ b.y=clamp(b.y+Math.sin(b.a)*b.speed*dt,19,H-19);
+ const hit=colliding(map,b,TUG_RADIUS);
+ if(hit){
+   const [x,y,r]=hit, len=Math.hypot(b.x-x,b.y-y)||1;
+   const nx=(b.x-x)/len,ny=(b.y-y)/len;
+   b.x=clamp(x+nx*(r+11.7),19,W-19);b.y=clamp(y+ny*(r+11.7),19,H-19);
+   if(colliding(map,b,10)){b.x=oldX;b.y=oldY;}
+   b.speed=Math.min(b.speed,24);
+   bump(s,'rock');
+ }else bumpTow(s,oldX,oldY,dt);
+ if(s.phase!=='run')return s;
+ let prev={x:b.x-Math.cos(b.a)*15,y:b.y-Math.sin(b.a)*15};
+ for(let i=0;i<s.cargo.length;i++){
+   const c=s.cargo[i], ox=c.x,oy=c.y;
+   let dx=prev.x-c.x,dy=prev.y-c.y,len=Math.hypot(dx,dy);
+   const rest=(i===0?34:27+c.r*.22)*(1-fitValue(s,'hawser')/100);
+   if(len>rest&&len>0){const f=(len-rest)/len*Math.min(1,dt*13);c.x+=dx*f;c.y+=dy*f;}
+   c.a=deltaAngle(angleTo(dx,dy),0);
+   const wall=colliding(map,c,c.r*.77);
+   if(wall){
+     c.snag=(c.snag||0)+dt;
+     if(c.snag>.14&&!c.warned){c.warned=true;signal(s,'snag');}
+     if(c.snag>.56+fitValue(s,'snub')/100){
+       const wasPair=payout(s).pairBonus>0;
+       for(const loose of s.cargo.splice(i)){
+         loose.cool=2.35-fitValue(s,'recovery')/100; loose.x=clamp(loose.x,24,W-24);loose.y=clamp(loose.y,24,H-24);delete loose.snag;delete loose.warned;
+         const rock=colliding(map,loose,loose.r);
+         if(rock){ const a=angleTo(loose.x-rock[0],loose.y-rock[1]);loose.x=clamp(rock[0]+Math.cos(a)*(rock[2]+loose.r+7),20,W-20);loose.y=clamp(rock[1]+Math.sin(a)*(rock[2]+loose.r+7),20,H-20);}
+         s.floats.push(loose);s.dropped++;
+       }
+       signal(s,'lost',{pairSplit:wasPair&&!payout(s).pairBonus});break;
+     }
+     c.x=ox;c.y=oy;
+   }else{
+     c.snag=Math.max(0,(c.snag||0)-dt*1.5);
+     if(c.snag<.02)c.warned=false;
+   }
+   // Newly hooked salvage can still be in front of the bow. Arm impacts only
+   // after it has actually cleared the hull and settled behind the tug.
+   const bx=c.x-b.x,by=c.y-b.y,d=Math.hypot(bx,by);
+   if(d>TUG_RADIUS+c.r+6&&bx*Math.cos(b.a)+by*Math.sin(b.a)<-.2*d)c.impactReady=true;
+   prev=c;
+ }
+ for(let i=s.floats.length-1;i>=0;i--){
+   const c=s.floats[i];c.cool=Math.max(0,c.cool-dt);
+   if(c.cool>0||s.cargo.length>=towLimit(s)||distance(b,c)>c.r+19+fitValue(s,'hook'))continue;
+   s.floats.splice(i,1);const tail=rack(s);
+   const spread=Math.hypot(tail.x-c.x,tail.y-c.y);
+   if(spread>57){c.x=tail.x-Math.cos(b.a)*45;c.y=tail.y-Math.sin(b.a)*45;}
+   c.a=b.a;c.snag=0;c.warned=false;c.impactReady=false;s.cargo.push(c);signal(s,'hook',{amount:c.v,kind:c.kind});
+ }
+ if(map.sling)springPulse(s,dt,input);
+ if(input.bank)finish(s,'bank');
+ return s;
+}
+g.Towline={W,H,ROUND,FERRY_FUEL,DOCK,ROCKS,SALVAGE,MAPS,BELL_PAIR,KIT,EXTRAS,JOBS,canSailReach,loadProgress,restartProgress,outfit,creditBank,creditDeposit,
+ towLimit,skillBoard,buySkill,applySkills,canSailPort,portBest,castGuide,castOff,newRun,start,step,canBank,bankBerth,dockCall,payout,finish};
+if(typeof module==='object')module.exports=g.Towline;
+})(typeof window==='object'?window:globalThis);
