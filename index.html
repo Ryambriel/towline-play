@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-shift-log-1.css">
+<link rel="stylesheet" href="towline-hold-watch-1.css">
 <script defer src="engine-chalk-line-1.js"></script>
 <link rel="stylesheet" href="skills-tree-standing-skills-1.css">
 <script defer src="skills-tree-chalk-line-1.js"></script>
-<script defer src="play-shift-log-1.js"></script>
+<script defer src="play-hold-watch-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -30,9 +30,10 @@
   <div><span id="towLabel">TOW VALUE</span><strong id="value">$0</strong></div>
   <div id="shiftMeter" hidden><span>UNLOADED</span><strong id="shiftPaid">$0</strong></div>
   <div class="hull"><span>HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
+  <button id="pauseWatch" type="button" aria-label="Pause voyage" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span></button>
 </div>
 <section class="chart" aria-label="Harbour chart">
-  <canvas id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and Enter to bank your tow at the dock."></canvas>
+  <canvas tabindex="-1" id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and Enter to bank your tow at the dock."></canvas>
   <div id="sheet" class="sheet">
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
@@ -65,6 +66,12 @@
 </section>
 <footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span></footer>
 </main>
+<dialog id="watchDialog" class="settings-dialog watch-dialog" aria-labelledby="watchTitle" aria-describedby="watchCopy">
+  <span class="sheet-kicker" id="watchPort">SALVAGE SERVICE</span>
+  <h2 id="watchTitle">Voyage paused</h2>
+  <p id="watchCopy">The tide clock is stopped. Your tow stays where it is.</p>
+  <button id="resumeWatch" type="button" class="primary">Back to the helm</button>
+</dialog>
 <dialog id="logDialog" class="settings-dialog log-dialog" aria-labelledby="logTitle">
   <span id="logKicker" class="sheet-kicker"></span>
   <div class="shed-top"><h2 id="logTitle">Shift log</h2><button id="closeLog" type="button">Close</button></div>
