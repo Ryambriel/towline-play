@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-hold-watch-1.css">
-<script defer src="engine-boomtown-1.js"></script>
+<link rel="stylesheet" href="towline-harbour-survey-1.css">
+<script defer src="engine-needle-pass-1.js"></script>
 <link rel="stylesheet" href="skills-tree-standing-skills-1.css">
-<script defer src="skills-tree-chalk-line-1.js"></script>
-<script defer src="play-first-helm-1.js"></script>
+<script defer src="skills-tree-needle-pass-1.js"></script>
+<script defer src="play-harbour-survey-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -42,7 +42,7 @@
     <p id="contractNote" class="contract-note" hidden></p>
     <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
       <select id="harbourSelect">
-        <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option><option value="boom">Boomtown Reach</option></optgroup>
+        <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option><option value="boom">Boomtown Reach</option><option value="needle" disabled>Needle Pass · $250 Boomtown shift</option></optgroup>
         <optgroup label="60-second single voyages"><option value="gale">Gale Point</option>
         <option value="cutwater">Cutwater Reach</option>
         <option value="slingwater" hidden disabled>Slingwater</option>
@@ -51,6 +51,7 @@
     </label>
     <div class="sheet-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
+      <button type="button" class="quiet" id="surveyChart" aria-haspopup="dialog">Survey chart</button>
       <button type="button" class="quiet" id="routeLog" aria-haspopup="dialog" hidden>Review route</button>
       <button type="button" class="quiet" id="shed" aria-haspopup="dialog">Boat shed</button>
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
@@ -66,6 +67,14 @@
 </section>
 <footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span></footer>
 </main>
+<dialog id="surveyDialog" class="settings-dialog survey-dialog" aria-labelledby="surveyTitle">
+  <span class="sheet-kicker">HARBOUR SURVEY OFFICE · FIELD PLATE</span>
+  <div class="shed-top"><h2 id="surveyTitle">Harbour survey</h2><button id="surveyClose" type="button">Fold chart</button></div>
+  <svg id="surveyMap" role="img" aria-label="Harbour survey"></svg>
+  <p class="survey-key">□ Home quay · ● Freight · ◆ $100+ freight</p>
+  <div id="surveyTabs" class="survey-tabs" role="group" aria-label="Surveyed grounds"><button type="button"></button><button type="button"></button></div>
+  <p id="surveyNote" aria-live="polite"></p><p id="surveyHome"></p>
+</dialog>
 <dialog id="watchDialog" class="settings-dialog watch-dialog" aria-labelledby="watchTitle" aria-describedby="watchCopy">
   <span class="sheet-kicker" id="watchPort">SALVAGE SERVICE</span>
   <h2 id="watchTitle">Voyage paused</h2>
