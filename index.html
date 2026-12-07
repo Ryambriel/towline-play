@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-working-lines-1.css">
-<script defer src="engine-working-lines-1.js"></script>
-<link rel="stylesheet" href="skills-tree-working-lines-1.css">
-<script defer src="skills-tree-working-lines-1.js"></script>
-<script defer src="play-working-lines-1.js"></script>
+<link rel="stylesheet" href="towline-buoy-workshop-1.css">
+<script defer src="engine-buoy-workshop-1.js"></script>
+<link rel="stylesheet" href="skills-tree-buoy-workshop-1.css">
+<script defer src="skills-tree-buoy-workshop-1.js"></script>
+<script defer src="play-buoy-workshop-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -58,6 +58,7 @@
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
     </div>
   </div>
+  <button id="yardCall" class="yard-call" type="button" aria-haspopup="dialog" hidden>Buoy orders</button>
   <p id="slingStatus" class="sling-status" hidden></p>
   <p id="chartNotice" class="chart-notice" aria-hidden="true" hidden></p>
 </section>
@@ -85,6 +86,12 @@
     <small>ON THE LINE</small><strong id="watchTow"></strong><output id="watchValue"></output>
   </section>
   <p id="watchNext"></p><p id="watchRule"></p><p id="watchHelm"></p>
+  <details class="yard-orders" id="yardOrders" hidden>
+    <summary id="yardSummary">Deck orders</summary>
+    <div id="yardSorting" hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <button type="button" id="startWarp" class="yard-start" hidden>Warp to buoy</button>
+    <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
+  </details>
   <div class="watch-actions"><button id="resumeWatch" type="button" class="primary">Back to the helm</button>
     <button id="askExitWatch" type="button" class="quiet">Exit to harbour</button></div>
   </div>
