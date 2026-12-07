@@ -10,16 +10,16 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-boatwork-1.css">
-<script defer src="engine-boatwork-1.js"></script>
-<link rel="stylesheet" href="skills-tree-boatwork-1.css">
-<script defer src="skills-tree-boatwork-1.js"></script>
-<script defer src="play-boatwork-1.js"></script>
+<link rel="stylesheet" href="towline-rigging-1.css">
+<script defer src="engine-rigging-1.js"></script>
+<link rel="stylesheet" href="skills-tree-rigging-1.css">
+<script defer src="skills-tree-rigging-1.js"></script>
+<script defer src="play-rigging-1.js"></script>
 </head>
 <body>
 <main id="game">
 <header class="mast">
-  <div class="brand"><a href="https://github.com/Ryambriel/towline-play" aria-label="Open GitHub repository" class="return"><span>GITHUB</span></a><h1>Towline</h1></div>
+  <div class="brand"><a href="../" aria-label="Back to the playtest menu" class="return"><span>TEST DOCK</span></a><h1>Towline</h1></div>
   <div class="records"><span id="recordLabel">DOCK RECORD</span><strong id="record">$0</strong></div>
   <button class="quiet" id="full" type="button">Full screen</button>
   <button class="quiet" id="sound" aria-label="Turn sound on" type="button">Sound off</button>
@@ -91,8 +91,12 @@
     <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
       <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
     <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <button type="button" id="runBlock" class="yard-start" hidden>Lead through buoy</button>
+    <button type="button" id="changePawl" class="yard-start" hidden>Reverse spring swing</button>
     <button type="button" id="shiftQuarter" class="yard-start" hidden>Walk load around stern</button>
     <button type="button" id="startAstern" class="yard-start" hidden>Dead slow astern</button>
+    <button type="button" id="startCradle" class="yard-start" hidden>Hoist to the deck</button>
+    <button type="button" id="setDrumline" class="yard-start" hidden>Work the pay-out drum</button>
     <button type="button" id="startWarp" class="yard-start" hidden>Warp to buoy</button>
     <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
   </details>
