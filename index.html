@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-bank-dock-1.css">
+<link rel="stylesheet" href="towline-harbour-exit-1.css">
 <script defer src="engine-pan-watch-1.js"></script>
 <link rel="stylesheet" href="skills-tree-standing-skills-1.css">
 <script defer src="skills-tree-needle-pass-1.js"></script>
-<script defer src="play-bank-dock-1.js"></script>
+<script defer src="play-harbour-exit-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -78,13 +78,22 @@
 </dialog>
 <dialog id="watchDialog" class="settings-dialog watch-dialog" aria-labelledby="watchTitle" aria-describedby="watchCopy">
   <span class="sheet-kicker" id="watchPort">SALVAGE SERVICE</span>
+  <div id="watchMain">
   <h2 id="watchTitle">Voyage paused</h2>
   <p id="watchCopy">The clock is stopped. Your tow stays put.</p>
   <section class="watch-slip" aria-label="Current tow">
     <small>ON THE LINE</small><strong id="watchTow"></strong><output id="watchValue"></output>
   </section>
   <p id="watchNext"></p><p id="watchRule"></p><p id="watchHelm"></p>
-  <button id="resumeWatch" type="button" class="primary">Back to the helm</button>
+  <div class="watch-actions"><button id="resumeWatch" type="button" class="primary">Back to the helm</button>
+    <button id="askExitWatch" type="button" class="quiet">Exit to harbour</button></div>
+  </div>
+  <div id="watchExitPanel" hidden>
+    <h2 id="watchExitTitle">End this voyage?</h2>
+    <p id="watchExitCopy">You’ll return to the harbour. Any pay you’ve already banked stays yours.</p>
+    <div class="watch-actions"><button id="keepWatch" type="button" class="primary">Keep voyage</button>
+    <button id="confirmExitWatch" type="button" class="quiet">End voyage</button></div>
+  </div>
 </dialog>
 <dialog id="logDialog" class="settings-dialog log-dialog" aria-labelledby="logTitle">
   <span id="logKicker" class="sheet-kicker"></span>
