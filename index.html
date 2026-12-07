@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-harbour-survey-1.css">
-<script defer src="engine-needle-pass-1.js"></script>
+<link rel="stylesheet" href="towline-dockmarks-1.css">
+<script defer src="engine-dockmarks-1.js"></script>
 <link rel="stylesheet" href="skills-tree-standing-skills-1.css">
 <script defer src="skills-tree-needle-pass-1.js"></script>
-<script defer src="play-harbour-survey-1.js"></script>
+<script defer src="play-dockmarks-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -39,6 +39,7 @@
     <h2 id="sheetTitle">Towline</h2>
     <p id="sheetCopy">Sail past salvage to hook it. Follow the dock arrow home and bank your tow inside the dashed circle before the tide turns. Give your tow room on turns. Optional job: bring back both brass bells for an extra $45.</p>
     <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
+    <p id="markSlip" class="contract-note" role="status" hidden></p>
     <p id="contractNote" class="contract-note" hidden></p>
     <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
       <select id="harbourSelect">
@@ -99,6 +100,11 @@
   <p id="shedCopy">Cash out at a marked dock to fill your purse. Buy equipment once, then fit one setup for your next run.</p>
   <p class="shed-purse" id="shedStatus" role="status" aria-live="polite"></p>
   <button type="button" id="openSkills" class="tree-entry" aria-haspopup="dialog" hidden>Open skill tree ↗</button>
+  <details class="harbour-jobs mark-book">
+    <summary id="marksSummary">Achievements · 0 / 5</summary>
+    <p>Dockmaster’s book. Numbers are your best in one paid tow or shift, not a lifetime total.</p>
+    <ul id="marksList"></ul>
+  </details>
   <ul class="shed-kit">
     <li>
       <div><h3>Stock</h3><p>Original handling. Always free to fit.</p></div>
