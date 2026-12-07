@@ -1,0 +1,80 @@
+/* Fullscreen mate's fitting manual. Cream stock, two-color diagram, brass index. */
+.tl-tree{
+  --st-stock:#f1e7ce;--st-ink:#17383a;--st-rust:#933b24;--st-muted:#4f645a;
+  --st-rule:#a6a78a;--st-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  position:fixed;inset:0;width:100%;width:100dvw;height:100%;height:100dvh;max-width:none;max-height:none;
+  box-sizing:border-box;margin:0;padding:0;color:var(--st-ink);color-scheme:light;
+  border:0;background:var(--st-stock);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+.tl-tree::backdrop{background:#142e32}
+.tl-tree *{box-sizing:border-box}
+.tl-tree button{color:inherit;font-family:var(--st-mono);-webkit-tap-highlight-color:transparent}
+.tl-tree button:focus-visible{outline:3px solid #a44929;outline-offset:3px}
+.tl-tree-wrap{max-width:78rem;margin:0 auto;padding:max(1.1rem,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left))}
+.tl-tree-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(.75rem,3vw,3rem);padding:.7rem 0 1rem;border-bottom:3px double var(--st-ink)}
+.tl-tree h2,.tl-tree h3{margin:0;color:var(--st-ink);font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-.055em}
+.tl-tree h2{font-size:clamp(2.45rem,5.5vw,5rem);line-height:1.04}
+.tl-tree-kicker,.tl-tree-purse small,.tl-tree-line span{display:block;color:var(--st-muted);font:700 .69rem/1.5 var(--st-mono);letter-spacing:.075em}
+.tl-tree-back{padding:.3rem .55rem;border:0;border-bottom:1px solid var(--st-rule);background:transparent;white-space:nowrap}
+.tl-tree-purse{padding-left:1rem;border-left:1px solid var(--st-rule)}
+.tl-tree-purse b{display:block;font:700 clamp(1.05rem,2vw,1.7rem)/1.25 var(--st-mono);font-variant-numeric:tabular-nums}
+.tl-tree-body{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(15rem,1fr);gap:clamp(1rem,3.25vw,4rem);margin-top:1.7rem;align-items:start}
+.tl-tree-switches{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;border-bottom:2px solid var(--st-ink)}
+.tl-tree-switch{color:var(--st-muted);min-height:46px;margin:0;padding:.5rem .7rem;text-align:left;background:transparent;border:1px solid transparent;border-bottom:0;font-weight:800}
+.tl-tree-switch small{font:700 .62rem var(--st-mono);margin-right:.6em;opacity:.8}
+.tl-tree-switch[aria-pressed=true]{background:var(--st-ink);color:#fff1d0}
+.tl-tree-chart{--pitch:clamp(7.5rem,16vh,10.75rem);position:relative;isolation:isolate;height:calc(var(--tiers) * var(--pitch));border-bottom:1px solid var(--st-rule);
+  background-image:radial-gradient(circle,#526f5440 .75px,transparent .9px);background-size:15px 15px;background-position:center}
+.tl-tree-wires{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;color:#7a7d65}
+.tl-tree-wires path{stroke:currentColor;stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round}
+.tl-tree-wires .tl-tree-wire-live{stroke:var(--st-ink);stroke-width:2;stroke-dasharray:none}
+.tl-tree-chart[aria-label] .tl-tree-node{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;align-content:center;gap:2px;
+  min-height:44px;width:min(calc(var(--lane, 50%) - 7px),10.75rem);padding:3px 0;background:none;border:0}
+.tl-tree-node strong,.tl-tree-node-state{background:var(--st-stock);box-shadow:4px 0 var(--st-stock),-4px 0 var(--st-stock)}
+.tl-tree-node strong{font:700 clamp(.95rem,1.6vw,1.2rem)/1.16 Georgia,serif;overflow-wrap:anywhere}
+.tl-tree-mark{width:38px;height:38px;display:grid;place-items:center;border:1.5px solid var(--st-ink);border-radius:50%;background:var(--st-stock);position:relative;margin-bottom:2px}
+.tl-tree-mark svg{width:25px;height:25px}
+.tl-tree-node[aria-pressed=true] .tl-tree-mark{outline:2.5px solid var(--st-rust);outline-offset:3px}
+.tl-tree-node[data-state=Active] .tl-tree-mark,.tl-tree-node[data-state=Mastered] .tl-tree-mark{background:var(--st-ink);color:#fff3d6}
+.tl-tree-node[data-state=Locked] .tl-tree-mark{color:#526258;border-style:dashed}
+.tl-tree-node-state{font:700 .65rem/1.4 var(--st-mono);color:var(--st-muted)}
+.tl-tree-node[data-state=Active] .tl-tree-node-state,.tl-tree-node[data-state=Trainable] .tl-tree-node-state{color:var(--st-rust)}
+.tl-tree-detail{border-top:4px solid var(--st-ink);padding-top:.8rem;min-width:0}
+.tl-tree-detail h3{margin:.2rem 0 .5rem;font-size:clamp(2.2rem,4vw,4rem);line-height:1.02;overflow-wrap:anywhere}
+.tl-tree-ranks{display:flex;gap:.7rem;align-items:center;padding:.4rem 0 .7rem;border-bottom:1px solid var(--st-rule);font:700 .72rem/1.5 var(--st-mono);color:var(--st-muted)}
+.tl-tree-ranks strong{color:var(--st-ink)}
+.tl-tree-line{margin:.8rem 0 0;font:normal 1.02rem/1.4 Georgia,serif}
+.tl-tree-line span{font-size:.63rem;text-transform:uppercase}
+.tl-tree-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.tl-tree-action{min-height:44px;border:1px solid var(--st-ink);padding:.4rem .8rem;background:transparent}
+.tl-tree-action[data-stage=train]:not(:disabled){background:var(--st-ink);color:#fff2d8}
+.tl-tree-action:disabled{background:transparent;color:#566356;border-color:var(--st-rule);border-style:dashed;cursor:not-allowed}
+.tl-tree-note{margin:.65rem 0 0;max-width:68ch;color:var(--st-muted);font:normal .9rem/1.4 Georgia,serif}
+.tl-tree-status{min-height:1.3em;color:var(--st-rust);font:700 .74rem/1.4 var(--st-mono)}
+@media(max-width:680px){
+ .tl-tree-wrap{padding:max(.45rem,env(safe-area-inset-top)) max(.85rem,env(safe-area-inset-right)) max(1.4rem,env(safe-area-inset-bottom)) max(.85rem,env(safe-area-inset-left))}
+ .tl-tree-head{grid-template-columns:1fr auto;gap:.12rem .4rem;padding:0 0 .55rem}
+ .tl-tree-back{grid-column:1;grid-row:1;width:max-content;padding:0 .15rem;font-size:.76rem;border:0}
+ .tl-tree-id{grid-column:1;grid-row:2}
+ .tl-tree-id .tl-tree-kicker{display:none}
+ .tl-tree-purse{grid-column:2;grid-row:2;padding-left:.65rem}
+ .tl-tree h2{font-size:clamp(2.3rem,9vw,3rem)}
+ .tl-tree-body{grid-template-columns:minmax(0,1fr);gap:.9rem;margin-top:.65rem}
+ .tl-tree-chart{--pitch:5.65rem}
+ .tl-tree-detail{border-top:0;padding:0}
+ .tl-tree-detail h3{font-size:2rem}
+ .tl-tree-mark{width:32px;height:32px}.tl-tree-mark svg{width:22px;height:22px}
+ .tl-tree-switch{min-height:44px}
+ .tl-tree-actions,.tl-tree-line{margin-top:.55rem}
+}
+@media(max-height:500px) and (min-width:681px){.tl-tree-chart{--pitch:6.15rem}.tl-tree-head{padding-top:0}.tl-tree h2{font-size:2.6rem}.tl-tree-body{margin-top:.7rem}}
+@media(forced-colors:active){.tl-tree-node[aria-pressed=true] .tl-tree-mark{outline-color:Highlight}.tl-tree-switch[aria-pressed=true]{border:2px solid Highlight}.tl-tree-wires path{stroke:CanvasText}}
+/* Pilotage lanes at handset width need a little more row clearance
+   for wrapped fitting names, without shrinking the touch targets. */
+@media (max-width:680px){
+ .tl-tree-chart[aria-label^=Pilotage]{--pitch:6.75rem}
+ .tl-tree-chart[aria-label^=Pilotage] .tl-tree-node strong{font-size:.87rem}
+}
+@media (max-width:365px){
+ .tl-tree-chart[aria-label^=Pilotage] .tl-tree-node strong{font-size:.79rem;max-width:100%}
+}
