@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-harbour-ladder-2.css">
-<script defer src="engine-harbour-ladder-2.js"></script>
-<link rel="stylesheet" href="skills-tree-harbour-ladder-2.css">
-<script defer src="skills-tree-harbour-ladder-2.js"></script>
-<script defer src="play-harbour-ladder-2.js"></script>
+<link rel="stylesheet" href="towline-tide-wire-2.css">
+<script defer src="engine-tide-wire-2.js"></script>
+<link rel="stylesheet" href="skills-tree-tide-wire-2.css">
+<script defer src="skills-tree-tide-wire-2.js"></script>
+<script defer src="play-tide-wire-2.js"></script>
 </head>
 <body>
 <main id="game">
@@ -91,6 +91,8 @@
     <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
       <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
     <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <p id="ferryNote" hidden></p><button type="button" id="ferryWire" class="yard-start" hidden>Board ferry wire</button>
+    <p id="guyNote" hidden></p><button type="button" id="checkGuy" class="yard-start" hidden>Belay check guy</button>
     <p id="turnNote" hidden></p><button type="button" id="springTurn" class="yard-start" hidden>Catch the turning buoy</button>
     <p id="pilotNote" hidden></p><button type="button" id="pilotLaunch" class="yard-start" hidden>Call the pilot launch</button>
     <button type="button" id="tailOar" class="yard-start" hidden>Steer the tail</button>
@@ -104,6 +106,8 @@
     <button type="button" id="setKeeper" class="yard-start" hidden>Set hand hooks</button>
     <button type="button" id="startTongs" class="yard-start" hidden>Strip a bell frame</button>
     <button type="button" id="startShunt" class="yard-start" hidden>Exchange tail pieces</button>
+    <button type="button" id="startCrossbeam" class="yard-start" hidden>Fit crossbeam</button>
+    <button type="button" id="startHandoff" class="yard-start" hidden>Moor whole line</button>
     <button type="button" id="startCollar" class="yard-start" hidden>Fit heavy collar</button>
     <button type="button" id="startWarp" class="yard-start" hidden>Warp to buoy</button>
     <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
