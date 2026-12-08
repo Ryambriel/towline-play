@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-net-and-sluice-2.css">
-<script defer src="engine-net-and-sluice-2.js"></script>
-<link rel="stylesheet" href="skills-tree-net-and-sluice-2.css">
-<script defer src="skills-tree-net-and-sluice-2.js"></script>
-<script defer src="play-net-and-sluice-2.js"></script>
+<link rel="stylesheet" href="towline-foundry-and-poles-1.css">
+<script defer src="engine-foundry-and-poles-1.js"></script>
+<link rel="stylesheet" href="skills-tree-foundry-and-poles-1.css">
+<script defer src="skills-tree-foundry-and-poles-1.js"></script>
+<script defer src="play-foundry-and-poles-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -101,9 +101,17 @@
       <button type="button" id="skimPort" class="yard-start">Set port net</button>
       <button type="button" id="skimStarboard" class="yard-start">Set starboard net</button>
       <button type="button" id="skimOff" class="yard-start" hidden>Haul in net</button></div>
+    <div id="salvage11Deck" role="group" aria-label="Harbour machinery" hidden>
+      <p id="boomBrakeNote" hidden></p>
+      <button id="boomBrake" class="yard-start" type="button" hidden>Throw boom brake</button>
+      <p id="highlineNote" hidden></p>
+      <button id="highlineDerrick" class="yard-start" type="button" hidden>Send the tail by highline</button>
+    </div>
     <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
       <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
     <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <p id="rollerNote" hidden></p><button type="button" id="rollerPort" class="yard-start" hidden>Set port roller</button><button type="button" id="rollerStarboard" class="yard-start" hidden>Set starboard roller</button><button type="button" id="rollerOff" class="yard-start" hidden>Slip roller shoe</button>
+    <p id="quantNote" hidden></p><button type="button" id="quantPole" class="yard-start" hidden>Set quant poles</button><button type="button" id="quantOff" class="yard-start" hidden>Stow quant poles</button>
     <p id="scullNote" hidden></p><button type="button" id="beamScull" class="yard-start" hidden>Deploy beam scull</button>
     <p id="sluiceNote" hidden></p><button type="button" id="sluiceKey" class="yard-start" hidden>Wind sluice wheel</button>
     <p id="lugNote" hidden></p><button type="button" id="lugSail" class="yard-start" hidden>Raise the lug sail</button>
