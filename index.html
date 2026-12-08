@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-lug-and-cleat-2.css">
-<script defer src="engine-lug-and-cleat-2.js"></script>
-<link rel="stylesheet" href="skills-tree-lug-and-cleat-2.css">
-<script defer src="skills-tree-lug-and-cleat-2.js"></script>
-<script defer src="play-lug-and-cleat-2.js"></script>
+<link rel="stylesheet" href="towline-net-and-sluice-2.css">
+<script defer src="engine-net-and-sluice-2.js"></script>
+<link rel="stylesheet" href="skills-tree-net-and-sluice-2.css">
+<script defer src="skills-tree-net-and-sluice-2.js"></script>
+<script defer src="play-net-and-sluice-2.js"></script>
 </head>
 <body>
 <main id="game">
@@ -29,7 +29,7 @@
   <div><span>ON THE LINE</span><strong id="load">0/5</strong></div>
   <div><span id="towLabel">TOW VALUE</span><strong id="value">$0</strong></div>
   <div id="shiftMeter" hidden><span>UNLOADED</span><strong id="shiftPaid">$0</strong></div>
-  <div class="hull"><span>HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
+  <div class="hull"><span id="hullLabel">HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
   <button id="pauseWatch" type="button" aria-label="Pause voyage" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span></button>
 </div>
 <section class="chart" aria-label="Harbour chart">
@@ -67,7 +67,7 @@
   <p id="help" class="help">Steer <kbd>WASD</kbd> <span>or</span> <kbd>↑↓←→</kbd>. Brake <kbd>Space</kbd>.<br><b>Hold and drag the pad or water to steer.</b></p>
 </section>
 <div class="buttons dock-controls" role="group" aria-label="Dock and brake"><button class="cast" id="slingCast" type="button" hidden disabled>Cast</button><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" disabled>Bank tow</button></div>
-<footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span></footer>
+<footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span><span id="impactStatus" role="status" aria-live="polite" aria-atomic="true"></span></footer>
 </main>
 <dialog id="surveyDialog" class="settings-dialog survey-dialog" aria-labelledby="surveyTitle">
   <span class="sheet-kicker">HARBOUR SURVEY OFFICE · FIELD PLATE</span>
@@ -95,9 +95,17 @@
     <button type="button" id="cutAway2" class="yard-start" hidden>Slip last 2 pieces</button>
     <button type="button" id="cutAway3" class="yard-start" hidden>Slip last 3 pieces</button>
     </div>
+    <div id="liftDeck" role="group" aria-label="Lift bag" hidden><p id="liftDeckNote"></p>
+      <button type="button" id="liftBag" class="yard-start">Fit lift bag</button></div>
+    <div id="netDeck" role="group" aria-label="Skim net" hidden><p id="netDeckNote"></p>
+      <button type="button" id="skimPort" class="yard-start">Set port net</button>
+      <button type="button" id="skimStarboard" class="yard-start">Set starboard net</button>
+      <button type="button" id="skimOff" class="yard-start" hidden>Haul in net</button></div>
     <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
       <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
     <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <p id="scullNote" hidden></p><button type="button" id="beamScull" class="yard-start" hidden>Deploy beam scull</button>
+    <p id="sluiceNote" hidden></p><button type="button" id="sluiceKey" class="yard-start" hidden>Wind sluice wheel</button>
     <p id="lugNote" hidden></p><button type="button" id="lugSail" class="yard-start" hidden>Raise the lug sail</button>
     <p id="stropNote" hidden></p><button type="button" id="rockStrop" class="yard-start" hidden>Rig rock strop</button>
     <p id="ferryNote" hidden></p><button type="button" id="ferryWire" class="yard-start" hidden>Board ferry wire</button>
