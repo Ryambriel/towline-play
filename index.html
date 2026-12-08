@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-tide-wire-2.css">
-<script defer src="engine-tide-wire-2.js"></script>
-<link rel="stylesheet" href="skills-tree-tide-wire-2.css">
-<script defer src="skills-tree-tide-wire-2.js"></script>
-<script defer src="play-tide-wire-2.js"></script>
+<link rel="stylesheet" href="towline-lug-and-cleat-2.css">
+<script defer src="engine-lug-and-cleat-2.js"></script>
+<link rel="stylesheet" href="skills-tree-lug-and-cleat-2.css">
+<script defer src="skills-tree-lug-and-cleat-2.js"></script>
+<script defer src="play-lug-and-cleat-2.js"></script>
 </head>
 <body>
 <main id="game">
@@ -88,9 +88,18 @@
   <p id="watchNext"></p><p id="watchRule"></p><p id="watchHelm"></p>
   <details class="yard-orders" id="yardOrders" hidden>
     <summary id="yardSummary">Deck orders</summary>
+    <button type="button" id="startPushFork" class="yard-start" hidden>Fit pusher fork</button>
+    <div id="cutAwayOptions" role="group" aria-label="Cutaway Cleat" hidden>
+      <p>Slip freight from the tail. It stays here and takes the listed damage.</p>
+    <button type="button" id="cutAway1" class="yard-start" hidden>Slip rear piece</button>
+    <button type="button" id="cutAway2" class="yard-start" hidden>Slip last 2 pieces</button>
+    <button type="button" id="cutAway3" class="yard-start" hidden>Slip last 3 pieces</button>
+    </div>
     <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
       <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
     <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <p id="lugNote" hidden></p><button type="button" id="lugSail" class="yard-start" hidden>Raise the lug sail</button>
+    <p id="stropNote" hidden></p><button type="button" id="rockStrop" class="yard-start" hidden>Rig rock strop</button>
     <p id="ferryNote" hidden></p><button type="button" id="ferryWire" class="yard-start" hidden>Board ferry wire</button>
     <p id="guyNote" hidden></p><button type="button" id="checkGuy" class="yard-start" hidden>Belay check guy</button>
     <p id="turnNote" hidden></p><button type="button" id="springTurn" class="yard-start" hidden>Catch the turning buoy</button>
