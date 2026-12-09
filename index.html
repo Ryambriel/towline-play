@@ -69,4 +69,150 @@
 <div class="buttons dock-controls" role="group" aria-label="Dock and brake"><button class="cast" id="slingCast" type="button" hidden disabled>Cast</button><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" disabled>Bank tow</button></div>
 <footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span><span id="impactStatus" role="status" aria-live="polite" aria-atomic="true"></span></footer>
 </main>
-<dialog id="sur
+<dialog id="surveyDialog" class="settings-dialog survey-dialog" aria-labelledby="surveyTitle">
+  <span class="sheet-kicker">HARBOUR SURVEY OFFICE · FIELD PLATE</span>
+  <div class="shed-top"><h2 id="surveyTitle">Harbour survey</h2><button id="surveyClose" type="button">Fold chart</button></div>
+  <svg id="surveyMap" role="img" aria-label="Harbour survey"></svg>
+  <p class="survey-key">□ Home quay · ● Freight · ◆ $100+ freight</p>
+  <div id="surveyTabs" class="survey-tabs" role="group" aria-label="Surveyed grounds"><button type="button"></button><button type="button"></button></div>
+  <p id="surveyNote" aria-live="polite"></p><p id="surveyHome"></p>
+</dialog>
+<dialog id="watchDialog" class="settings-dialog watch-dialog" aria-labelledby="watchTitle" aria-describedby="watchCopy">
+  <span class="sheet-kicker" id="watchPort">SALVAGE SERVICE</span>
+  <div id="watchMain">
+  <h2 id="watchTitle">Voyage paused</h2>
+  <p id="watchCopy">The clock is stopped. Your tow stays put.</p>
+  <section class="watch-slip" aria-label="Current tow">
+    <small>ON THE LINE</small><strong id="watchTow"></strong><output id="watchValue"></output>
+  </section>
+  <p id="watchNext"></p><p id="watchRule"></p><p id="watchHelm"></p>
+  <details class="yard-orders" id="yardOrders" hidden>
+    <summary id="yardSummary">Deck orders</summary>
+    <button type="button" id="startPushFork" class="yard-start" hidden>Fit pusher fork</button>
+    <div id="cutAwayOptions" role="group" aria-label="Cutaway Cleat" hidden>
+      <p>Slip freight from the tail. It stays here and takes the listed damage.</p>
+    <button type="button" id="cutAway1" class="yard-start" hidden>Slip rear piece</button>
+    <button type="button" id="cutAway2" class="yard-start" hidden>Slip last 2 pieces</button>
+    <button type="button" id="cutAway3" class="yard-start" hidden>Slip last 3 pieces</button>
+    </div>
+    <div id="liftDeck" role="group" aria-label="Lift bag" hidden><p id="liftDeckNote"></p>
+      <button type="button" id="liftBag" class="yard-start">Fit lift bag</button></div>
+    <div id="netDeck" role="group" aria-label="Skim net" hidden><p id="netDeckNote"></p>
+      <button type="button" id="skimPort" class="yard-start">Set port net</button>
+      <button type="button" id="skimStarboard" class="yard-start">Set starboard net</button>
+      <button type="button" id="skimOff" class="yard-start" hidden>Haul in net</button></div>
+    <div id="salvage11Deck" role="group" aria-label="Harbour machinery" hidden>
+      <p id="boomBrakeNote" hidden></p>
+      <button id="boomBrake" class="yard-start" type="button" hidden>Throw boom brake</button>
+      <p id="highlineNote" hidden></p>
+      <button id="highlineDerrick" class="yard-start" type="button" hidden>Send the tail by highline</button>
+    </div>
+    <div id="drogueDeck" role="group" aria-label="Storm Drogue" hidden>
+      <p id="stormDrogueNote" hidden></p><button id="stormDrogue" class="yard-start" type="button" hidden>Set Storm Drogue</button>
+    </div>
+    <div id="yardWarrant" hidden><p id="warrantTerms"></p><div id="warrantPicks" class="yard-kinds" role="group" aria-label="Salvage warrants">
+      <button type="button" id="warrantShort"></button><button type="button" id="warrantDeep"></button></div></div>
+    <div id="yardSorting"  hidden><p id="yardCount"></p><div id="yardKinds" class="yard-kinds" role="group" aria-label="Freight to pass"></div></div>
+    <p id="rollerNote" hidden></p><button type="button" id="rollerPort" class="yard-start" hidden>Set port roller</button><button type="button" id="rollerStarboard" class="yard-start" hidden>Set starboard roller</button><button type="button" id="rollerOff" class="yard-start" hidden>Slip roller shoe</button>
+    <p id="quantNote" hidden></p><button type="button" id="quantPole" class="yard-start" hidden>Set quant poles</button><button type="button" id="quantOff" class="yard-start" hidden>Stow quant poles</button>
+    <p id="scullNote" hidden></p><button type="button" id="beamScull" class="yard-start" hidden>Deploy beam scull</button>
+    <p id="sluiceNote" hidden></p><button type="button" id="sluiceKey" class="yard-start" hidden>Wind sluice wheel</button>
+    <p id="lugNote" hidden></p><button type="button" id="lugSail" class="yard-start" hidden>Raise the lug sail</button>
+    <p id="stropNote" hidden></p><button type="button" id="rockStrop" class="yard-start" hidden>Rig rock strop</button>
+    <p id="ferryNote" hidden></p><button type="button" id="ferryWire" class="yard-start" hidden>Board ferry wire</button>
+    <p id="guyNote" hidden></p><button type="button" id="checkGuy" class="yard-start" hidden>Belay check guy</button>
+    <p id="turnNote" hidden></p><button type="button" id="springTurn" class="yard-start" hidden>Catch the turning buoy</button>
+    <p id="pilotNote" hidden></p><button type="button" id="pilotLaunch" class="yard-start" hidden>Call the pilot launch</button>
+    <button type="button" id="tailOar" class="yard-start" hidden>Steer the tail</button>
+    <p id="leadNote" hidden></p><button type="button" id="leadBook" class="yard-start" hidden>Lower sounding lead</button>
+    <button type="button" id="runBlock" class="yard-start" hidden>Lead through buoy</button>
+    <button type="button" id="changePawl" class="yard-start" hidden>Reverse spring swing</button>
+    <button type="button" id="shiftQuarter" class="yard-start" hidden>Walk load around stern</button>
+    <button type="button" id="startAstern" class="yard-start" hidden>Dead slow astern</button>
+    <button type="button" id="startCradle" class="yard-start" hidden>Hoist to the deck</button>
+    <button type="button" id="setDrumline" class="yard-start" hidden>Work the pay-out drum</button>
+    <button type="button" id="setKeeper" class="yard-start" hidden>Set hand hooks</button>
+    <button type="button" id="startTongs" class="yard-start" hidden>Strip a bell frame</button>
+    <button type="button" id="startShunt" class="yard-start" hidden>Exchange tail pieces</button>
+    <button type="button" id="startCrossbeam" class="yard-start" hidden>Fit crossbeam</button>
+    <button type="button" id="startHandoff" class="yard-start" hidden>Moor whole line</button>
+    <button type="button" id="startCollar" class="yard-start" hidden>Fit heavy collar</button>
+    <button type="button" id="startWarp" class="yard-start" hidden>Warp to buoy</button>
+    <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
+  </details>
+  <div class="watch-actions"><button id="resumeWatch" type="button" class="primary">Back to the helm</button>
+    <button id="askExitWatch" type="button" class="quiet">Exit to harbour</button></div>
+  </div>
+  <div id="watchExitPanel" hidden>
+    <h2 id="watchExitTitle">End this voyage?</h2>
+    <p id="watchExitCopy">Nothing from this run will count. Earlier runs are kept.</p>
+    <div class="watch-actions"><button id="keepWatch" type="button" class="primary">Keep voyage</button>
+    <button id="confirmExitWatch" type="button" class="quiet">End voyage</button></div>
+  </div>
+</dialog>
+<dialog id="logDialog" class="settings-dialog log-dialog" aria-labelledby="logTitle">
+  <span id="logKicker" class="sheet-kicker"></span>
+  <div class="shed-top"><h2 id="logTitle">Shift log</h2><button id="closeLog" type="button">Close</button></div>
+  <p id="logSummary"></p>
+  <svg id="logMap" role="img" aria-label="Chart of the route actually sailed"></svg>
+  <p class="log-key">Solid: unloaded leg · Dashed: final leg · Square: home quay</p>
+  <div id="logRows" aria-label="Highlight a trip on the chart"></div>
+  <button type="button" class="primary" id="logReplay">Sail this chart again</button>
+</dialog>
+<dialog id="shedDialog" class="settings-dialog shed-dialog" aria-labelledby="shedTitle" aria-describedby="shedCopy">
+  <span class="sheet-kicker">GALE POINT · WEST DOCK</span>
+  <div class="shed-top">
+    <h2 id="shedTitle">Boat shed</h2>
+    <button type="button" id="closeShed">Close</button>
+  </div>
+  <p id="shedCopy">Cash out at a marked dock to fill your purse. Buy equipment once, then fit one setup for your next run.</p>
+  <p class="shed-purse" id="shedStatus" role="status" aria-live="polite"></p>
+  <button type="button" id="openSkills" class="tree-entry" aria-haspopup="dialog" hidden>Open skill tree ↗</button>
+  <details class="harbour-jobs mark-book">
+    <summary id="marksSummary">Achievements · 0 / 5</summary>
+    <p>Dockmaster’s book. Numbers are your best in one paid tow or shift, not a lifetime total.</p>
+    <ul id="marksList"></ul>
+  </details>
+  <ul class="shed-kit">
+    <li>
+      <div><h3>Stock</h3><p>Original handling. Always free to fit.</p></div>
+      <button type="button" data-kit="stock">Fitted</button>
+    </li>
+    <li>
+      <div><h3>Harbour Rudder <span>$150</span></h3><p>Turns tighter when moving slowly. Lower top speed.</p></div>
+      <button type="button" data-kit="rudder">Buy &amp; fit</button>
+    </li>
+    <li>
+      <div><h3>Haul Gear <span>$260</span></h3><p>Faster with cargo. Takes wider turns when loaded.</p></div>
+      <button type="button" data-kit="haul">Buy &amp; fit</button>
+    </li>
+  </ul>
+  <details class="harbour-jobs skill-book" id="skillBook" hidden>
+    <summary id="skillSummary">Skill tree</summary>
+    <p id="skillCopy">Fit Pilotage, Heavy Haul, or Deckwork. Each voyage uses the fitted path and any trained shared basics. Change paths at the shed without losing your ranks.</p>
+    <ul class="shed-kit" id="skillRows"></ul>
+  </details>
+  <details class="harbour-jobs">
+    <summary id="contractSummary">Gale Point contracts · 0/2</summary>
+    <p>Unlock Cutwater Reach with two separate runs. Bank with all three hull points and no cargo lost.</p>
+    <ul>
+      <li><strong>Bell Recovery</strong>: bring back both brass bells. <span id="bellJob">Open</span></li>
+      <li><strong>East Motors</strong>: bring back the $62 and $65 motors at the east edge, with at least four pieces total. <span id="motorJob">Open</span></li>
+    </ul>
+  </details>
+</dialog>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle" aria-describedby="settingsCopy">
+  <span class="sheet-kicker">GALE POINT · WEST DOCK</span>
+  <h2 id="settingsTitle">Settings</h2>
+  <p id="settingsCopy">Start over with an empty purse, no equipment, and fresh records. This also resets harbour contracts. Your sound setting won’t change.</p>
+  <div class="settings-actions" id="settingsActions">
+    <button type="button" id="closeSettings">Close</button>
+    <button type="button" id="requestRestart">Full restart</button>
+  </div>
+  <div class="settings-actions" id="restartActions" hidden>
+    <button type="button" id="cancelRestart">Cancel</button>
+    <button type="button" class="restart-danger" id="confirmRestart">Erase progress and restart</button>
+  </div>
+</dialog>
+</body>
+</html>
