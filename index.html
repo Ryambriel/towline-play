@@ -14,7 +14,7 @@
 <script defer src="engine-freight-shuffle-1.js"></script>
 <link rel="stylesheet" href="skills-tree-three-paths-1.css">
 <script defer src="skills-tree-three-paths-1.js"></script>
-<script defer src="play-ink-reefs-1.js"></script>
+<script defer src="play-bank-with-e-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -33,7 +33,7 @@
   <button id="pauseWatch" type="button" aria-label="Pause voyage" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span></button>
 </div>
 <section class="chart" aria-label="Harbour chart">
-  <canvas tabindex="-1" id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and Enter to bank your tow at the dock."></canvas>
+  <canvas tabindex="-1" id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and E or Enter to bank your tow at the dock."></canvas>
   <div id="sheet" class="sheet">
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
@@ -66,7 +66,7 @@
   <div id="stick" class="stick" aria-label="Touch steering pad"><span id="thumb"></span></div>
   <p id="help" class="help">Steer <kbd>WASD</kbd> <span>or</span> <kbd>↑↓←→</kbd>. Brake <kbd>Space</kbd>.<br><b>Hold and drag the pad or water to steer.</b></p>
 </section>
-<div class="buttons dock-controls" role="group" aria-label="Dock and brake"><button class="cast" id="slingCast" type="button" hidden disabled>Cast</button><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" disabled>Bank tow</button></div>
+<div class="buttons dock-controls" role="group" aria-label="Dock and brake"><button class="cast" id="slingCast" type="button" hidden disabled>Cast</button><button class="brake" id="brake" type="button">Brake</button><button class="bank" id="bank" type="button" aria-keyshortcuts="E Enter" disabled>Bank tow</button></div>
 <footer class="foot"><span id="portName">WEST DOCK · GALE POINT</span><span id="status" role="status" aria-live="polite">Tide window: 60 seconds</span><span id="impactStatus" role="status" aria-live="polite" aria-atomic="true"></span></footer>
 </main>
 <dialog id="surveyDialog" class="settings-dialog survey-dialog" aria-labelledby="surveyTitle">
