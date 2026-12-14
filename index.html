@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-harbour-ledger-1.css">
+<link rel="stylesheet" href="towline-open-harbour-1.css">
 <script defer src="engine-rigging-chart-1.js"></script>
 <link rel="stylesheet" href="skills-tree-harbour-ledger-1.css">
 <script defer src="skills-tree-harbour-ledger-1.js"></script>
-<script defer src="play-rigging-chart-1.js"></script>
+<script defer src="play-open-harbour-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -30,19 +30,26 @@
   <div><span id="towLabel">TOW VALUE</span><strong id="value">$0</strong></div>
   <div id="shiftMeter" hidden><span>UNLOADED</span><strong id="shiftPaid">$0</strong></div>
   <div class="hull"><span id="hullLabel">HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
-  <button id="pauseWatch" type="button" aria-label="Pause voyage" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span></button>
+  <button id="pauseWatch" type="button" aria-label="Pause / menu" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span><b aria-hidden="true">Menu</b></button>
 </div>
 <section class="chart" aria-label="Harbour chart">
   <canvas tabindex="-1" id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and E or Enter to bank your tow at the dock."></canvas>
+  <button id="yardCall" class="yard-call" type="button" aria-haspopup="dialog" hidden>Buoy orders</button>
+  <p id="slingStatus" class="sling-status" hidden></p>
+  <p id="chartNotice" class="chart-notice" aria-hidden="true" hidden></p>
+</section>
   <div id="sheet" class="sheet">
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
+      <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
+    <details id="brief" class="harbour-brief">
+      <summary>Voyage details</summary>
     <div class="sheet-details" role="region" aria-label="Voyage details" tabindex="0">
       <p id="sheetCopy">Hook freight by sailing alongside it. Bank inside the dashed dock circle before the tide turns. Take wide turns around rocks. Bank both brass bells for a $45 bonus.</p>
-      <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
       <p id="markSlip" class="contract-note" role="status" hidden></p>
       <p id="contractNote" class="contract-note" hidden></p>
     </div>
+    </details>
     <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
       <select id="harbourSelect">
         <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option><option value="boom">Boomtown Reach</option><option value="needle" disabled>Needle Pass · $250 Boomtown shift</option><option value="brine" disabled>Brine Kilns · $150 in Cable or Boomtown</option></optgroup>
@@ -55,16 +62,13 @@
 
     <div class="sheet-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
+      <button type="button" class="quiet" id="backHarbour">Main menu</button>
       <button type="button" class="quiet" id="surveyChart" aria-haspopup="dialog">Survey chart</button>
       <button type="button" class="quiet" id="routeLog" aria-haspopup="dialog" hidden>Review route</button>
       <button type="button" class="quiet" id="shed" aria-haspopup="dialog">Boat shed</button>
       <button type="button" class="quiet" id="settings" aria-haspopup="dialog">Settings</button>
     </div>
   </div>
-  <button id="yardCall" class="yard-call" type="button" aria-haspopup="dialog" hidden>Buoy orders</button>
-  <p id="slingStatus" class="sling-status" hidden></p>
-  <p id="chartNotice" class="chart-notice" aria-hidden="true" hidden></p>
-</section>
 <section class="controls" aria-label="Steering and docking">
   <div id="stick" class="stick" aria-label="Touch steering pad"><span id="thumb"></span></div>
   <p id="help" class="help">Steer <kbd>WASD</kbd> <span>or</span> <kbd>↑↓←→</kbd>. Brake <kbd>Space</kbd>.<br><b>Hold and drag the pad or water to steer.</b></p>
@@ -144,7 +148,7 @@
     <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
   </details>
   <div class="watch-actions"><button id="resumeWatch" type="button" class="primary">Back to the helm</button>
-    <button id="askExitWatch" type="button" class="quiet">Exit to harbour</button></div>
+    <button id="askExitWatch" type="button" class="quiet">Main menu</button></div>
   </div>
   <div id="watchExitPanel" hidden>
     <h2 id="watchExitTitle">End this voyage?</h2>
