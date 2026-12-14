@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-working-water-1.css">
-<script defer src="engine-working-water-1.js"></script>
+<link rel="stylesheet" href="towline-compact-helm-1.css">
+<script defer src="engine-compact-helm-1.js"></script>
 <link rel="stylesheet" href="skills-tree-three-paths-1.css">
 <script defer src="skills-tree-three-paths-1.js"></script>
-<script defer src="play-working-water-1.js"></script>
+<script defer src="play-compact-helm-1.js"></script>
 </head>
 <body>
 <main id="game">
@@ -37,19 +37,21 @@
   <div id="sheet" class="sheet">
     <span id="sheetKicker" class="sheet-kicker">GALE POINT · SALVAGE SERVICE</span>
     <h2 id="sheetTitle">Towline</h2>
-    <p id="sheetCopy">Sail past salvage to hook it. Loose cargo and prices vary each voyage. When the quay is offscreen, its pennant points home. Bank inside the dashed circle to get paid and end this voyage before the tide turns. Give your tow room on turns. Optional job: bring back both brass bells for an extra $45.</p>
-    <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
-    <p id="markSlip" class="contract-note" role="status" hidden></p>
-    <p id="contractNote" class="contract-note" hidden></p>
-    <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
-      <select id="harbourSelect">
-        <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option><option value="boom">Boomtown Reach</option><option value="needle" disabled>Needle Pass · $250 Boomtown shift</option><option value="brine" disabled>Brine Kilns · $150 in Cable or Boomtown</option></optgroup>
-        <optgroup label="60-second single voyages"><option value="gale">Gale Point</option>
-        <option value="cutwater">Cutwater Reach</option>
-        <option value="slingwater" hidden disabled>Slingwater</option>
-        <option value="fiddler" hidden disabled>Fiddler</option></optgroup>
-      </select>
-    </label>
+    <div class="sheet-details" role="region" aria-label="Voyage details" tabindex="0">
+      <p id="sheetCopy">Sail past salvage to hook it. Loose cargo and prices vary each voyage. When the quay is offscreen, its pennant points home. Bank inside the dashed circle to get paid and end this voyage before the tide turns. Give your tow room on turns. Optional job: bring back both brass bells for an extra $45.</p>
+      <p id="sheetPurse" class="sheet-purse">Purse: <strong id="purse">$0</strong> <span id="runCredit"></span></p>
+      <p id="markSlip" class="contract-note" role="status" hidden></p>
+      <p id="contractNote" class="contract-note" hidden></p>
+      <label id="harbourPicker" class="harbour-picker" for="harbourSelect" hidden>Harbour
+        <select id="harbourSelect">
+          <optgroup label="90-second salvage shifts"><option value="cable">Cable Sound</option><option value="lantern">Lantern Narrows</option><option value="boom">Boomtown Reach</option><option value="needle" disabled>Needle Pass · $250 Boomtown shift</option><option value="brine" disabled>Brine Kilns · $150 in Cable or Boomtown</option></optgroup>
+          <optgroup label="60-second single voyages"><option value="gale">Gale Point</option>
+          <option value="cutwater">Cutwater Reach</option>
+          <option value="slingwater" hidden disabled>Slingwater</option>
+          <option value="fiddler" hidden disabled>Fiddler</option></optgroup>
+        </select>
+      </label>
+    </div>
     <div class="sheet-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
       <button type="button" class="quiet" id="surveyChart" aria-haspopup="dialog">Survey chart</button>
