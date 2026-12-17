@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./towline-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./towline-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<link rel="stylesheet" href="towline-harbour-office-1.css">
+<link rel="stylesheet" href="towline-harbour-office-2.css">
 <script defer src="engine-rigging-chart-1.js"></script>
 <link rel="stylesheet" href="skills-tree-chart-pan-1.css">
 <script defer src="skills-tree-chart-pan-1.js"></script>
 <script defer src="play-timed-cashout-2.js"></script>
-<script defer src="towline-office-1.js"></script>
+<script defer src="towline-office-2.js"></script>
 </head>
 <body>
 <main id="game">
@@ -48,14 +48,6 @@
         <div id="sheetPurse"><dt>Purse</dt><dd><strong id="purse">$0</strong> <span id="runCredit"></span></dd></div>
         <div><dt id="recordLabel">DOCK RECORD</dt><dd><strong id="record">$0</strong></dd></div>
       </dl>
-      <section id="brief" class="harbour-brief" aria-labelledby="briefHeading">
-        <h3 id="briefHeading" class="office-label"><span class="when-menu">Orders</span><span class="when-result">Voyage log</span></h3>
-        <div class="office-orders" role="region" aria-labelledby="briefHeading" tabindex="-1">
-          <p id="sheetCopy">Hook freight by sailing alongside it. Bank inside the dashed dock circle before the tide turns. Take wide turns around rocks. Bank both brass bells for a $45 bonus.</p>
-          <p id="markSlip" class="contract-note" role="status" hidden></p>
-          <p id="contractNote" class="contract-note" hidden></p>
-        </div>
-      </section>
       <section id="harbourPicker" class="harbour-picker" aria-labelledby="harbourHeading" hidden>
         <h3 id="harbourHeading" class="office-label">Harbour</h3>
         <select id="harbourSelect" aria-labelledby="harbourHeading">
@@ -67,12 +59,20 @@
         </select>
         <div class="harbour-cards"></div>
       </section>
+      <section id="brief" class="harbour-brief" aria-labelledby="briefHeading">
+        <h3 id="briefHeading" class="office-label"><span class="when-menu">Orders</span><span class="when-result">Voyage log</span></h3>
+        <div class="office-orders" role="region" aria-labelledby="briefHeading" tabindex="-1">
+          <p id="sheetCopy">Hook freight by sailing alongside it. Bank inside the dashed dock circle before the tide turns. Take wide turns around rocks. Bank both brass bells for a $45 bonus.</p>
+          <p id="markSlip" class="contract-note" role="status" hidden></p>
+          <p id="contractNote" class="contract-note" hidden></p>
+        </div>
+        <button type="button" class="quiet brief-tool" id="surveyChart" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14m6-12v14"/></svg>Survey chart</button>
+      </section>
     </div>
     <div class="office-actions">
       <button type="button" class="primary" id="launch">Cast off</button>
       <div class="office-row">
         <button type="button" class="quiet" id="backHarbour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"/></svg>Main menu</button>
-        <button type="button" class="quiet" id="surveyChart" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14m6-12v14"/></svg>Survey chart</button>
         <button type="button" class="quiet" id="routeLog" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c3-6 9 0 11-6s-4-7-2-9M5 19h.01M14 4h.01"/></svg>Review route</button>
         <button type="button" class="quiet" id="shed" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/></svg>Boat shed</button>
         <button type="button" class="quiet" id="settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</button>
