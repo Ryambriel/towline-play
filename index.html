@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="towline-harbour-office-2.css">
 <script defer src="engine-bellmouth-cay-1.js"></script>
 <link rel="stylesheet" href="skills-workshop-1.css">
-<script defer src="skills-workshop-1.js"></script>
+<script defer src="skills-workshop-2.js"></script>
 <script defer src="towline-save-guard-1.js"></script>
-<script defer src="play-bellmouth-cay-1.js"></script>
+<script defer src="play-wreckers-towvalue-1.js"></script>
 <script defer src="towline-office-2.js"></script>
 <link rel="stylesheet" href="fairwind-1.css">
 <script defer src="fairwind-scene-2.js"></script>
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="harbour-workshop-2.css">
 <link rel="stylesheet" href="towline-clear-landing-1.css">
 <link rel="stylesheet" href="watch-controls-1.css">
+<link rel="stylesheet" href="tow-value-breakdown-1.css">
 <script defer src="watch-controls-1.js"></script>
 </head>
 <body>
@@ -54,10 +55,11 @@
 <div class="hud" aria-label="Run status">
   <div><span id="tideLabel">TIDE IN</span><strong id="timer">1:00</strong></div>
   <div><span>ON THE LINE</span><strong id="load">0/5</strong></div>
-  <div><span id="towLabel">TOW VALUE</span><strong id="value">$0</strong></div>
+  <div><span id="towLabel">TOW VALUE</span><strong id="value" aria-describedby="towMath">$0</strong></div>
   <div id="shiftMeter" hidden><span>UNLOADED</span><strong id="shiftPaid">$0</strong></div>
   <div class="hull"><span id="hullLabel">HULL</span><strong id="hull" aria-label="3 hull remaining">◆◆◆</strong></div>
   <button id="pauseWatch" type="button" aria-label="Pause / menu" aria-haspopup="dialog" aria-keyshortcuts="P Escape" title="Pause voyage (P or Esc)"><span aria-hidden="true">Ⅱ</span><b aria-hidden="true">Menu</b></button>
+  <p id="towMath" hidden></p>
 </div>
 <section class="chart" aria-label="Harbour chart">
   <canvas tabindex="-1" id="water" width="800" height="600" aria-label="Salvage harbour. On a keyboard use arrows or WASD to steer, Space to brake, and E or Enter to bank your tow at the dock."></canvas>
