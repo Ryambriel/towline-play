@@ -16,10 +16,31 @@
 <script defer src="skills-tree-chart-pan-1.js"></script>
 <script defer src="play-timed-cashout-2.js"></script>
 <script defer src="towline-office-2.js"></script>
+<link rel="stylesheet" href="fairwind-1.css">
+<script defer src="fairwind-scene-1.js"></script>
+<script defer src="fairwind-1.js"></script>
 </head>
 <body>
+<section id="fairwind" hidden aria-label="Main menu">
+  <div class="fairwind-art" aria-hidden="true"></div>
+  <header class="fw-brand">
+  <h1 aria-label="Towline"><svg viewBox="0 0 600 125" aria-hidden="true"><defs>
+  <path id="fw-logotype" fill-rule="evenodd" d="M7 6H90L88 29H62V113H33V29H7ZM98 19 111 6H167L178 19V100L165 113H110L98 101ZM127 29V90H149V29ZM185 6H213L218 76L232 12H255L263 76L274 6H301L280 113H249L241 63L228 113H197ZM309 6H339V90H377V113H309ZM385 6H415V113H385ZM427 6H456L485 64V6H510V113H483L452 54V113H427ZM522 6H594V30H551V48H587V70H551V90H594V113H522Z"/>
+  </defs><use href="#fw-logotype" y="7" fill="#c3502c" stroke="#fff0bf" stroke-width="8"/><use href="#fw-logotype" fill="#113941" stroke="#fff0bf" stroke-width="4"/></svg></h1>
+  <p><i></i>Harbour Salvage<i></i></p>
+  </header>
+  <nav aria-label="Towline">
+   <button id="fwLaunch" type="button" aria-describedby="fwRoute"><b>Cast off</b><span aria-hidden="true">➜</span></button>
+   <button id="fwChart" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3Zm7-3v15m6-12v15"/></svg>Harbours<small id="fwRoute">Gale Point · 60 s</small></button>
+   <button id="fwShed" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10 12 3l10 7M4 9v12h16V9M8 21v-9h8v9M9 16h6"/></svg>Boat shed</button>
+   <button id="fwSettings" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>Settings</button>
+  </nav>
+</section>
+
+
 <main id="game">
 <header class="mast">
+  <button id="fwBack" type="button" hidden class="quiet">← Menu</button>
   <div class="brand"><h1>Towline</h1></div>
   <button class="quiet" id="full" type="button">Full screen</button>
   <button class="quiet" id="sound" aria-label="Turn sound on" type="button">Sound off</button>
@@ -233,3 +254,4 @@
 </dialog>
 </body>
 </html>
+
