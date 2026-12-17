@@ -1,0 +1,19 @@
+/* Compact result above the chart while the lift and closing sweep play. */
+body:is([data-voyage="banking"],[data-voyage="finishing"]) #game .mast{visibility:hidden}
+#bankLanding{
+ position:absolute;z-index:5;top:max(.75rem,env(safe-area-inset-top));
+ left:max(.65rem,env(safe-area-inset-left));right:max(.65rem,env(safe-area-inset-right));
+ width:max-content;max-width:calc(100% - max(.65rem,env(safe-area-inset-left)) - max(.65rem,env(safe-area-inset-right)));
+ margin-inline:auto;pointer-events:none;text-align:center;
+ padding:.4rem 1rem;border:1px solid #b8b082;border-top:3px solid #efa875;
+ color:#fff1c9;background:#102f32;box-shadow:0 .25rem .7rem #071d2080;
+}
+#bankLanding small{
+ display:block;color:#d4dec7;font:700 .66rem/1.15 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase;
+}
+#bankLanding strong{
+ display:block;font:800 clamp(1.02rem,4vw,1.35rem)/1.2 Georgia,serif;
+}
+body[data-voyage="finishing"] #game{
+ background:var(--quay-paper,#09272e);
+}
