@@ -1,0 +1,195 @@
+/* The office, equipment and skills share the same chart paper and navigation. */
+:root {
+  --quay:#0d3035;
+  --quay-deep:#09272e;
+  --quay-green:#194744;
+  --quay-line:#3f6b68;
+  --quay-ink:#fce9b4;
+  --quay-muted:#b1ccc4;
+  --quay-gold:#ffc766;
+  --quay-paper:
+    linear-gradient(90deg,#85e9df06 1px,transparent 1px) 0 0/36px 36px,
+    linear-gradient(0deg,#85e9df06 1px,transparent 1px) 0 0/36px 36px,
+    radial-gradient(105% 92% at 0 0,#18504e,transparent 82%),var(--quay);
+  --port-y:max(12px,env(safe-area-inset-top));
+  --port-x:clamp(14px,3vw,64px);
+  --port-left:max(var(--port-x),env(safe-area-inset-left));
+  --port-right:max(var(--port-x),env(safe-area-inset-right));
+}
+/* Keep the extra stop on the illustrated title clear of the boat. */
+#fairwind nav {top:auto;bottom:max(5%,env(safe-area-inset-bottom))}
+@media (min-height:521px) and (max-height:695px) {
+ #fairwind nav{bottom:max(2%,env(safe-area-inset-bottom))}
+ #fairwind button{min-height:44px}
+ #fairwind #fwLaunch{min-height:52px}
+}
+@media (max-aspect-ratio:1/1) {
+ #fairwind nav{bottom:max(3.6%,env(safe-area-inset-bottom))}
+ #fairwind button{min-height:clamp(44px,6.8vh,78px)}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1), (max-height:555px) and (max-aspect-ratio:1/1) {
+ #fairwind nav{display:grid;grid-template-columns:1fr 1fr;column-gap:4px;bottom:max(2.5%,env(safe-area-inset-bottom))}
+ #fairwind #fwLaunch,#fairwind #fwChart{grid-column:1/-1}
+ #fairwind button{font-size:14px;gap:7px;padding-inline:4px;min-height:44px}
+ #fairwind small{font-size:10px}
+}
+@media(max-height:400px) and (min-aspect-ratio:1/1){
+ #fairwind nav{width:min(44vw,330px)}
+ #fairwind .fw-brand{top:max(3%,env(safe-area-inset-top))}
+}
+body:not([data-voyage="active"]) .mast {
+ left:var(--port-left);right:var(--port-right);top:var(--port-y);gap:6px;flex-wrap:nowrap
+}
+body:not([data-voyage="active"]) .mast button,
+.settings-dialog button.port-back,.tl-tree button.port-back {
+ background:var(--quay-deep);border:1px solid var(--quay-line);border-radius:6px;
+ color:var(--quay-ink);font:700 .8rem/1 ui-monospace,monospace;letter-spacing:.01em;
+ min-height:44px;padding:0 1rem;white-space:nowrap;flex:none;margin:0
+}
+body:not([data-voyage="active"]) .mast button:focus-visible,
+.settings-dialog button.port-back:focus-visible {outline:3px solid var(--quay-gold)}
+@media(max-width:480px){
+ body:not([data-voyage="active"]) .mast button,
+ .settings-dialog button.port-back,.tl-tree button.port-back{font-size:.72rem;padding:0 .6rem}
+}
+@media(max-width:350px){
+ body:not([data-voyage="active"]) .mast button {font-size:.66rem;padding-inline:6px}
+}
+#sheet.office {
+ --o-paper:var(--quay);--o-card:#163f41;--o-ink:var(--quay-ink);--o-muted:var(--quay-muted);--o-rule:var(--quay-line);
+ --o-seal:var(--quay-gold);--o-seal-dark:#c8832c;--o-focus:var(--quay-gold);
+ --o-pad-x:var(--port-x);--o-pad-top:calc(var(--port-y) + 60px);
+ background:var(--quay-paper);color-scheme:dark;zoom:1
+}
+#sheet .office-orders .contract-note {color:var(--quay-muted);background:#0b2b30a8}
+#sheet .harbour-picker{background:none}
+#sheet .harbour-picker>.office-label{padding-right:0;min-height:auto;margin:0 0 .8rem}
+#sheet .harbour-card {box-shadow:none}
+#sheet .harbour-card[aria-checked=true]{background:#244e47;box-shadow:inset 0 0 0 1px var(--quay-gold)}
+#sheet .harbour-card[aria-disabled=true]{background:#0d2b3088;color:#a2b9b3}
+#sheet .office-row button,#sheet .brief-tool,#sheet #officeSkills,.settings-dialog :is(#requestRestart,#cancelRestart){
+ background:var(--quay-deep);color:var(--quay-ink);border:1px solid var(--quay-line);border-radius:6px
+}
+#sheet #launch{background:var(--quay-gold);box-shadow:0 3px 0 #a6642a;color:var(--quay-deep);border:0;border-radius:6px}
+#sheet .office-actions{background:none;box-shadow:none}
+.slip-top{display:flex;align-items:center;gap:1rem;margin:clamp(1.25rem,4vh,3.25rem) 0 .72rem}
+.slip-top h3{flex:1;margin:0}
+#sheet #officeSkills {display:flex;align-items:center;gap:.65rem;padding-inline:1.1rem;border-color:#9b884c;color:var(--quay-gold);font-size:.86rem}
+#sheet #officeSkills svg{height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.6}
+.slip-rack {display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.slip-rack button {display:flex;align-items:center;gap:.75rem;padding:.95rem;text-align:left;
+ background:#0a2c3094;border:0;border-top:1px solid var(--quay-line);border-bottom:1px solid var(--quay-line);color:var(--quay-ink)}
+.slip-rack svg{flex:none;width:clamp(40px,3.8vw,74px);color:var(--quay-gold);stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.slip-rack strong{font:700 1.1rem/1.1 Georgia,serif}
+.slip-rack small{display:block;margin-top:5px;font:600 .75rem/1.4 ui-monospace,monospace;color:var(--quay-muted)}
+@media(min-width:1480px) and (min-height:820px){
+ #sheet.office{grid-template-columns:minmax(20rem,31%) minmax(0,1fr);--t-max:clamp(4rem,4.4vw,6.1rem);--o-gap:6vw}
+ body[data-voyage=result] #sheet.office,#sheet.office:has(#harbourPicker[hidden]){grid-template-columns:minmax(0,40rem)}
+ #sheet .harbour-list{grid-template-columns:repeat(4,1fr)}
+ .harbour-group-label{font-size:1.45rem}
+ #sheet .harbour-card{min-height:5.6rem}
+ #sheet .harbour-card strong,.slip-rack strong{font-size:clamp(1.15rem,1.12vw,1.6rem)}
+ #sheet .harbour-card small,.slip-rack small{font-size:.81rem}
+ #sheetCopy{font-size:1.18rem}
+ .office-orders .contract-note{font-size:1rem}
+ .slip-rack button{min-height:7.5rem}
+}
+@media(max-width:1330px){
+ .slip-rack button{flex-direction:column;justify-content:flex-start;gap:.4rem;text-align:center;padding:.6rem .25rem}
+ .slip-rack strong{font-size:1rem}
+ .slip-rack small{font-size:.68rem}
+}
+@media(min-width:761px) and (max-width:1099px){
+ #sheet.office{grid-template-columns:minmax(16rem,34%) minmax(0,1fr)}
+ body[data-voyage=result] #sheet.office,#sheet.office:has(#harbourPicker[hidden]){grid-template-columns:minmax(0,34rem)}
+ .harbour-list {grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
+}
+@media (orientation:portrait) and (max-width:760px), (max-width:559px){
+ #sheet .office-body {padding:calc(var(--port-y) + 58px) var(--port-right) 14px var(--port-left);scroll-padding-top:calc(var(--port-y) + 58px);mask-image:linear-gradient(transparent calc(var(--port-y) + 46px),black calc(var(--port-y) + 57px))}
+ #sheet .harbour-picker>.office-label{margin:0}
+ #sheet .office-actions {padding:10px var(--port-right) max(.8rem,env(safe-area-inset-bottom)) var(--port-left);background:var(--quay-deep)}
+ #sheet .office-row button{font-size:.7rem;white-space:normal;padding:0 .25rem}
+ .slip-top{margin:10px 0 6px}
+ .slip-rack {gap:5px}
+ .slip-rack button {padding:6px 3px}
+ .slip-rack strong{font-size:.88rem}
+ .slip-rack small{display:none}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #sheet.office{grid-template-columns:minmax(14rem,41%) minmax(0,1fr);--o-pad-top:calc(var(--port-y) + 52px);--o-gap:1.25rem;row-gap:.45rem;--t-max:1.8rem}
+ body[data-voyage=result] #sheet.office,#sheet.office:has(#harbourPicker[hidden]){grid-template-columns:minmax(0,34rem);align-content:start;grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:.3rem}
+ #sheet.office .harbour-brief{min-height:0}
+ #sheet.office .office-row button{font-size:.68rem;white-space:normal;padding:0 .23rem}
+ #sheet .office-actions{gap:.35rem;padding-top:.3rem}
+ #sheet .harbour-brief .office-label{margin:0 0 .3rem}
+ #sheet .office-head{gap:.1rem}
+ #sheet .office-ledger>div{padding-block:.16rem}
+ #sheet .office-ledger dt{font-size:.55rem}
+ #sheet .harbour-picker>.office-label{margin:0 0 .35rem}
+ #sheet .harbour-list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
+ #sheet .harbour-group-label{flex-wrap:wrap;gap:.2rem}
+ #sheet .harbour-group-label span{letter-spacing:.01em}
+ .slip-top{margin:.75rem 0 .5rem}
+ .slip-rack{gap:.32rem}
+ .slip-rack small{display:none}
+ .slip-rack strong{font-size:.82rem}
+}
+.settings-dialog:is(#shedDialog,#settingsDialog,#surveyDialog,#logDialog) {
+ margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ padding:calc(var(--port-y) + 68px) max(var(--port-right),(100% - 46rem)/2) max(1.5rem,env(safe-area-inset-bottom)) max(var(--port-left),(100% - 46rem)/2);
+ border:0;background:var(--quay-paper);color:var(--quay-ink);scroll-padding-top:calc(var(--port-y) + 54px);
+}
+.settings-dialog button.port-back{position:fixed;top:var(--port-y);left:var(--port-left);z-index:2;box-shadow:0 0 0 3px var(--quay)}
+#shedDialog h2,#settingsDialog h2{font-size:clamp(2.1rem,4.5vw,4rem)}
+#shedDialog p,#settingsDialog p{max-width:60ch}
+#shedDialog .shed-purse{background:transparent;color:var(--quay-muted);padding:0;margin:.6rem 0 .25rem}
+#shedDialog #openSkills{display:block;width:100%;background:#193e3d;color:var(--quay-gold);border-radius:6px;border:1px solid #a98c50;padding:.8rem 1rem;text-align:left;margin:1rem 0}
+#shedDialog .shed-kit h3 {font:700 1.16rem Georgia,serif}
+#shedDialog .shed-kit li{padding:1rem .5rem;border-color:var(--quay-line)}
+#shedDialog .shed-kit button {border:1px solid var(--quay-line);background:var(--quay-deep);border-radius:5px;padding-inline:.75rem;font-size:.79rem}
+#shedDialog .shed-kit button[aria-disabled=false]{border-color:var(--quay-gold);color:var(--quay-gold)}
+#shedDialog .shed-kit li.is-target{box-shadow:inset 4px 0 var(--quay-gold);background:#ffc76616;padding-left:1rem}
+#shedDialog .shed-kit li.is-target button{outline:2px solid var(--quay-gold);outline-offset:2px}
+#settingsDialog .settings-actions{justify-content:start}
+@media(hover:hover){
+ body:not([data-voyage="active"]) .mast button:hover,.settings-dialog .port-back:hover,
+ #sheet .office-row button:hover,#sheet .brief-tool:hover,#sheet #officeSkills:hover,
+ #sheet .slip-rack button:hover,#sheet .harbour-card:not([aria-disabled=true]):hover,
+ #shedDialog button:not([aria-disabled=true]):hover,.tl-tree button.port-back:hover{
+  background:#225551;border-color:var(--quay-gold);color:var(--quay-ink)
+ }
+ #sheet #launch:hover{background:#ffd179}
+}
+#sheet .harbour-card[aria-disabled=true] small{white-space:normal;overflow-wrap:anywhere}
+body[data-voyage] .office-row #officeSkills{display:none!important}
+body:not([data-voyage]) #sheet .office-row:has(#officeSkills){grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#sheet .office-row #officeSkills{justify-content:center;padding-inline:3px;gap:.25rem;font-size:.75rem}
+@media(max-width:980px),(max-height:520px){
+ body:not([data-voyage]) #sheet .office-row:has(#officeSkills) button{font-size:.7rem;justify-content:center;align-items:center;flex-direction:column;gap:3px;padding:4px 1px;line-height:1.1}
+ body:not([data-voyage]) #sheet .office-row:has(#officeSkills) button svg{width:16px;height:16px}
+}
+#fwSettlement:not(:empty) {
+ position:absolute;left:0;bottom:calc(100% + 8px);width:100%;padding:.65rem .75rem;
+ background:var(--quay-deep);border-left:3px solid var(--quay-gold);border-radius:3px;
+ color:var(--quay-ink);font:700 .88rem/1.35 ui-monospace,monospace;pointer-events:none
+}
+@media (orientation:landscape){
+ #fwSettlement:not(:empty){position:fixed;left:auto;right:var(--port-right);bottom:var(--port-y);width:min(43vw,26rem)}
+}
+
+/* The receipt can reveal its text, but its action bar is immediately usable. */
+body[data-voyage="result"] #sheet.office:not([hidden]) .office-actions{animation:none}
+/* Animated voyage orders must never intercept the pinned receipt controls. */
+#sheet.office .office-actions{position:relative;z-index:2}
+@media(orientation:landscape) and (max-height:520px){
+ body[data-voyage="result"] #sheet.office .harbour-brief{overflow:hidden}
+}
+
+/* The receipt has its own direct entry to the route chooser. */
+body:not([data-voyage="result"]) #sheet #receiptHarbours{display:none}
+@media (max-width:520px){
+ body[data-voyage="result"] #sheet .office-row{
+  grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem
+ }
+ body[data-voyage="result"] #sheet .office-row button{min-height:44px}
+}
