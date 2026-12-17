@@ -1,0 +1,21 @@
+/* Compact result above the chart while the lift and closing sweep play. */
+body:is([data-voyage="banking"],[data-voyage="finishing"]) #game .mast{visibility:hidden}
+#bankLanding{
+ position:absolute;z-index:5;top:max(.75rem,env(safe-area-inset-top));
+ left:max(.65rem,env(safe-area-inset-left));right:max(.65rem,env(safe-area-inset-right));
+ width:max-content;max-width:calc(100% - max(.65rem,env(safe-area-inset-left)) - max(.65rem,env(safe-area-inset-right)));
+ margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:clamp(.55rem,2vw,1.25rem);
+ padding:.35rem .35rem .35rem .65rem;border:1px solid #b8b082;border-inline-start:4px solid #efa875;
+ color:#fff1c9;background:#102f32;box-shadow:0 .25rem .7rem #071d2080;
+}
+#bankLanding small{
+ display:block;color:#d4dec7;font:700 .66rem/1.15 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase;
+}
+#bankLanding strong{
+ display:block;font:800 clamp(1.02rem,4vw,1.35rem)/1.2 Georgia,serif;
+}
+#bankLanding button{flex:none;min-height:44px;padding-inline:.65rem;border-color:#9aaf9b;background:#1c4142;color:#fff1c9}
+#bankLanding button:focus-visible{outline:2px solid #fff1c9;outline-offset:-5px}
+body[data-voyage="finishing"] #game{
+ background:var(--quay-paper,#09272e);
+}
