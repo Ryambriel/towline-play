@@ -1,0 +1,414 @@
+:root{color-scheme:dark;--ink:#102e32;--paper:#ffefc7;--rust:#ff9965;--edge:#aab396;font:16px/1.35 system-ui,sans-serif;background:#164c4b;color:var(--paper)}
+*{box-sizing:border-box}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden}
+#game{position:relative;height:100dvh;isolation:isolate}
+.chart{position:absolute;inset:0}
+.chart canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.mast,.hud,.controls,.foot{position:absolute;z-index:2}
+h1,h2,p{margin:0}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:800 .82rem ui-monospace,monospace;color:var(--paper);background:#163537;border:1px solid #adbc9c;cursor:pointer;min-height:44px;padding:0 .8rem}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}
+[hidden]{display:none!important}
+.mast{top:max(.65rem,env(safe-area-inset-top));left:max(.75rem,env(safe-area-inset-left));right:max(.75rem,env(safe-area-inset-right));display:flex;align-items:center;gap:.45rem;pointer-events:none}
+.mast>*{pointer-events:auto}
+.brand{margin-right:auto}
+.brand a{display:inline-flex;align-items:center;color:var(--paper);background:#102e32ed;padding:0 .65rem;min-height:44px;text-decoration:none;font:800 .74rem ui-monospace,monospace}
+.brand h1{display:none}
+.records{line-height:1;text-shadow:0 1px 4px #000;text-align:right}
+.records span,.hud span,.sheet-kicker,.foot{font:700 .68rem/1.2 ui-monospace,monospace;letter-spacing:.07em}
+.records strong{display:block}
+.quiet{background:#102e32ed}
+.hud{top:max(.7rem,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:0;background:#0d2c30ef;border-bottom:2px solid var(--rust);pointer-events:none}
+.hud>div{padding:.3rem .8rem;min-width:65px}
+.hud span,.hud strong{display:block}
+.hud span{font-size:.6rem;color:#cfdbc3}
+.hud strong{font:800 1.2rem/1.05 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#timer.warning,#hull{color:#ffac7b}
+.sheet-kicker{color:#e4b183}
+.primary,.bank:not(:disabled){background:var(--rust);color:var(--ink);border-color:#fbb98e}
+.primary{margin-top:1.05rem;letter-spacing:.09em;text-transform:uppercase;padding:0 1.4rem}
+.controls{bottom:max(.8rem,env(safe-area-inset-bottom));left:max(1rem,env(safe-area-inset-left));right:max(1rem,env(safe-area-inset-right));display:flex;align-items:flex-end;gap:.7rem;pointer-events:none}
+.buttons{display:flex;margin-left:auto;gap:.4rem}
+.buttons,.stick{pointer-events:auto}
+.bank{min-width:100px}
+.bank:disabled{background:#163638e8;color:#cad6bd;cursor:default}
+.brake{touch-action:none}
+.help{font-size:.75rem;color:var(--paper);background:#102e32df;padding:.35rem .6rem}
+.help b{display:none}
+.stick{display:none;position:relative;width:74px;height:74px;border-radius:50%;border:2px solid #b4c4a6;background:repeating-radial-gradient(circle,#1c403caa 0 13px,#91a69588 14px,#214540aa 15px 25px);touch-action:none}
+.stick span{position:absolute;top:50%;left:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;background:#e8c89a;border:2px solid #665c44;pointer-events:none}
+.chart-notice{position:absolute;left:50%;bottom:max(85px,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);width:max-content;max-width:85%;background:#0e2f32e8;color:var(--paper);padding:.4rem .75rem;font-weight:650;font-size:.85rem;text-align:center;pointer-events:none}
+.foot{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not([data-voyage="active"]) .controls,body:not([data-voyage="active"]) .hud{visibility:hidden}
+body[data-voyage="active"] .records{display:none}
+@media(pointer:coarse),(max-width:650px){
+ .help{display:none}
+ .stick{display:block}
+ .controls{align-items:center}
+}
+@media(max-width:780px){
+ body[data-voyage="active"] .mast{top:auto;bottom:max(.85rem,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)}
+ body[data-voyage="active"] .mast>*{display:none}
+ .hud{top:max(.5rem,env(safe-area-inset-top));max-width:97vw}
+ .hud>div{padding:.3rem .5rem;min-width:54px}
+ .hud strong{font-size:1.04rem}
+}
+@media(max-height:430px){
+ .primary{margin-top:.45rem}
+ .stick{width:61px;height:61px}
+ .chart-notice{bottom:65px}
+}
+.settings-dialog{width:min(calc(100% - 2rem),29rem);max-height:calc(100% - 2rem);overflow:auto;padding:1.2rem;color:var(--paper);background:#09282c;border:1px solid var(--edge);border-left:5px solid var(--rust);box-shadow:.35rem .35rem 0 #063133aa}
+.settings-dialog::backdrop{background:#041a1cbb}
+.settings-dialog h2{font:800 italic 2rem/1.1 Georgia,serif;margin:.3rem 0 .5rem}
+.settings-dialog p{max-width:39ch;line-height:1.45}
+.settings-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.55rem;margin-top:1.1rem}
+.restart-danger{background:#fbb98e;color:var(--ink);border-color:#fbb98e}
+.shed-dialog{overscroll-behavior:contain}
+.shed-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.35rem}
+.shed-top h2{margin:0}
+.shed-top button{flex:none}
+.shed-dialog .shed-purse{margin-top:.8rem;padding:.45rem .55rem;background:#163537;color:var(--paper);font:700 .76rem/1.4 ui-monospace,monospace}
+.shed-kit{list-style:none;margin:.15rem 0 0;padding:0}
+.shed-kit li{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,auto);align-items:center;gap:.55rem;padding:.65rem 0;border-bottom:1px solid #adbc9c55}
+.shed-kit h3{font-size:.94rem;margin:0}
+.shed-kit h3 span{display:inline-block;font:700 .72rem ui-monospace,monospace;color:#e4b183}
+.shed-kit p{font-size:.83rem;color:#dddbba}
+.shed-kit button{font-size:.72rem;padding:.3rem .5rem}
+.shed-kit button[aria-disabled="true"]{color:#c7cbb4;border-color:#aab39670;cursor:default}
+.harbour-jobs summary:focus-visible{outline:3px solid white;outline-offset:2px}
+.harbour-jobs summary{min-height:44px;padding:.8rem 0 .65rem;cursor:pointer;font-weight:800;color:#f1d3a0}
+.harbour-jobs p,.harbour-jobs li{font-size:.83rem;color:#dddbba}
+.harbour-jobs ul{margin:.5rem 0 0;padding-left:1.25em}
+.harbour-jobs li{padding:.2rem 0}
+.harbour-jobs li span{color:#f1d3a0}
+/* Cast is only shown on the two equipped harbours, never on the starter map. */
+.cast{min-height:44px;color:#fce9b4;border-color:#b7bd9b;background:#163d3c;font-weight:800}
+.cast[data-ready=true]{color:#142e32;background:#f2cb80;border-color:#f2cb80}
+.cast:disabled{color:#cbd0b9;cursor:default}
+.skill-book .shed-kit button{min-height:44px}
+.skill-book li[data-ranked=true] h3{color:#fce0a4}
+.skill-book .rank-meter{display:block;font:700 .69rem ui-monospace,monospace;color:#e4b183;margin-top:.15rem}
+.skill-book button:disabled{color:#c7cbb4;cursor:default}
+@media(max-width:365px){
+ body[data-sling] .buttons{gap:.2rem}
+ body[data-sling] .buttons button{padding-inline:.43rem}
+ body[data-sling] .bank{min-width:70px}
+ body[data-sling] .stick{width:64px;height:64px}
+}
+.skill-book .skill-branch{display:block;padding:.8rem 0 .35rem;color:#e4b183;border-bottom:1px solid #aab39680;font:800 .79rem ui-monospace,monospace}
+.skill-actions{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;min-width:92px}
+.sling-status{position:absolute;z-index:1;top:max(3.9rem,calc(env(safe-area-inset-top) + 3.35rem));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:.28rem .5rem;background:#173a3be8;color:#ffefc7;border-left:2px solid #edc47d;font:750 .74rem/1.3 ui-monospace,monospace;pointer-events:none;text-align:center}
+/* Two hold ledgers at sea: loose tow and money already on the quay. */
+#shiftMeter[hidden]{display:none}
+#shiftMeter{border-left:1px solid #94b29b66;color:#eacc89}
+@media(max-width:480px){
+ body[data-shift] .hud>div{padding:.32rem .38rem;min-width:47px}
+ body[data-shift] .hud span{font-size:.53rem}
+ body[data-shift] .hud{gap:0}
+}
+#openSkills:not([hidden]){display:block;width:100%;margin:.7rem 0;text-align:left;color:#ffe3a0;background:#253c34;border-color:#ccb581}
+@media(max-width:480px){
+ body[data-shift] .hud #shiftMeter{min-width:58px;padding-right:.45rem}
+ body[data-shift] .hud .hull{min-width:45px}
+}
+/* A post-watch harbour master's map. Never overlays the live chart. */
+.log-dialog{width:min(94vw,34rem);max-height:calc(100dvh - 1.5rem);overscroll-behavior:contain}
+#logMap{display:block;width:100%;height:clamp(115px,31dvh,260px);margin-top:.65rem;background:#204a4b;border:1px solid #789e91}
+.log-key{margin:.3rem 0 .65rem;color:#d3d9be;font:600 .75rem/1.4 ui-monospace,monospace}
+#logRows{display:grid;gap:.25rem}
+#logRows button{text-align:left;font-variant-numeric:tabular-nums;border-color:#426561}
+#logRows button[aria-pressed=true]{color:#ffe3a4;border-left:4px solid #e6ac71;background:#244b4b}
+.log-dialog>.primary{width:100%;margin-top:.65rem}
+/* Keep the watch key on the instrument strip, reachable with either thumb. */
+#pauseWatch{pointer-events:auto;align-self:stretch;min-width:44px;padding:0 .35rem;border:0;border-left:1px solid #728e78;background:#173f40}
+#pauseWatch span{display:block;box-sizing:border-box;width:12px;height:14px;margin:auto;font-size:0;border-left:3px solid var(--paper);border-right:3px solid var(--paper)}
+.watch-dialog{width:min(89vw,23rem)}
+.watch-dialog .primary{width:100%}
+.survey-dialog{width:min(94vw,35rem);max-height:calc(100dvh - 1.2rem);overscroll-behavior:contain}
+.survey-dialog .shed-top{align-items:start}
+.survey-dialog #surveyMap{display:block;width:100%;height:auto;max-height:40dvh;margin:.65rem 0 .3rem;background:#416561;border:2px solid #b9b18d}
+.survey-dialog .survey-key{font:600 .77rem/1.6 ui-monospace,monospace;max-width:none;margin:.2rem 0 .65rem}
+.survey-tabs{display:flex;flex-wrap:wrap;gap:.4rem}
+.survey-tabs button{min-height:44px}
+.survey-tabs button[aria-pressed=true]{color:#173738;background:#efd7a0;border-color:#efd7a0}
+.survey-dialog #surveyNote{min-height:3em;max-width:46ch;margin:.55rem 0}
+.survey-dialog #surveyHome{border-top:1px dashed #788877;padding-top:.42rem;font-weight:700;margin:0}
+.tl-tree-chart[aria-label^=Pilotage] .tl-tree-node{width:min(32%,9rem)}
+/* The dockmaster's book stays in the shed, never across the helm. */
+.mark-book ul{list-style:none;padding:0;margin:0}
+.mark-book li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .5rem;border-top:1px solid #68877b64;padding:.55rem 0}
+.mark-book li strong{font:italic bold 1rem Georgia,serif;color:#ffeecc}
+.mark-book li p{grid-column:1/-1;margin:0;line-height:1.35}
+.mark-book small{align-self:center;font:600 .73rem ui-monospace,monospace;color:#d4ceae}
+.mark-book li[data-earned=true] small{border-bottom:2px solid #8fc8ac;color:#c0e9d0}
+/* A short working manifest on the back of the paused harbour watch. */
+.watch-slip{margin:.85rem 0 .65rem;padding:.55rem 0;border-block:1px solid #aab39670}
+.watch-slip small{display:block;color:#e4b183;font:700 .68rem ui-monospace,monospace;letter-spacing:.08em}
+.watch-slip strong,.watch-slip output{display:block;margin:.2rem 0;font-size:.93rem}
+.watch-slip output{color:#f2cb80;font:750 .88rem ui-monospace,monospace}
+#watchNext{font-weight:700}
+#watchRule,#watchHelm{margin-top:.5rem;font-size:.85rem;color:#dddbba}
+/* Give the actual dock controls their own hit-testing layer, separate from the water. */
+.dock-controls{position:absolute;z-index:4;right:max(1rem,env(safe-area-inset-right));bottom:max(.8rem,env(safe-area-inset-bottom));pointer-events:auto}
+.dock-controls button{pointer-events:auto;white-space:nowrap}
+body:not([data-voyage="active"]) .dock-controls{visibility:hidden}
+@media(max-width:365px){
+ .dock-controls{right:max(.6rem,env(safe-area-inset-right))}
+ .dock-controls button{padding-inline:.55rem}
+}
+.watch-actions{display:grid;gap:.5rem;margin-top:.85rem}
+.watch-actions .primary{margin-top:0}
+.watch-actions .quiet{width:100%}
+/* Deckwork occupies the cast slot only on a trained shift. On a phone, pin it
+   directly above the bank button; a new tool must never steal the helm's tap. */
+@media(max-width:680px){
+ body[data-deck-action] .dock-controls .cast{position:absolute;right:0;bottom:calc(100% + .4rem);min-height:44px}
+ body[data-deck-action] .chart-notice{bottom:max(114px,calc(env(safe-area-inset-bottom) + 114px))}
+}
+/* Two low-frequency winch orders, kept off the bank/brake rail. */
+.yard-call{position:absolute;z-index:3;top:max(7.6rem,calc(env(safe-area-inset-top) + 7.4rem));left:max(.65rem,env(safe-area-inset-left));min-height:44px;padding:.32rem .6rem;background:#163c3b;color:#ffedc4;border:1px solid #b4a781;border-left:3px solid #d9ac64;font:700 .78rem/1.1 ui-monospace,monospace;cursor:pointer;touch-action:manipulation}
+.yard-call[hidden],.yard-orders[hidden],.yard-orders [hidden]{display:none!important}
+.yard-orders{margin:.65rem 0 0;border-top:1px dashed #847b60;border-bottom:1px dashed #847b60;padding:.22rem .12rem;color:#f3e3bf}
+.yard-orders summary{cursor:pointer;min-height:44px;align-content:center;font:750 .83rem/1.2 ui-monospace,monospace;padding:.3rem .2rem}
+.yard-orders p{margin:.25rem 0 .5rem;line-height:1.35}
+.yard-orders button{min-height:44px;padding:.39rem .52rem;touch-action:manipulation;background:#163936;border:1px solid #887f64;color:#faeac9;text-align:left}
+.yard-orders button:focus-visible,.yard-call:focus-visible,.yard-orders summary:focus-visible{outline:3px solid #f9d79a;outline-offset:1px}
+.yard-kinds{display:flex;flex-wrap:wrap;gap:.22rem;margin:.3rem 0 .6rem}
+.yard-kinds [aria-pressed=true]{background:#f2d18f;color:#21382f;border-color:#f9dea6}
+.yard-orders .yard-start{display:block;width:100%;margin:.28rem 0 .45rem}
+@media(max-height:520px){
+ .yard-call{top:5rem}
+}
+/* Hit and dent notices stay in the instrument strip instead of masking freight. */
+.hud #hullLabel[data-impact],.hud #towLabel[data-impact]{color:#ffc499;font-weight:900;white-space:nowrap}
+.hud{box-shadow:0 2px 5px #032a3077;border-bottom-color:#f5975a}
+.hud>div+div{border-left:1px solid #84ac984c}
+.hud strong{white-space:nowrap}
+.chart-notice{box-shadow:inset 3px 0 #f6cb85}
+.dock-controls .bank:not(:disabled){background:#ffdb84;color:#193833;border-color:#193833;box-shadow:inset 0 0 0 2px #ffdb84,inset 0 0 0 3px #ae7635}
+.dock-controls button:active:not(:disabled){filter:brightness(.88)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes tl-slip{from{opacity:.3;transform:translateY(calc(-50% + 11px)) rotate(-.8deg)}to{opacity:1;transform:translateY(-50%)}}
+ @keyframes tl-ring{from{box-shadow:0 0 0 4px #ffde74b0}to{box-shadow:0 0 0 12px #ffde7400}}
+ @keyframes tl-unfold{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes tl-ink{from{opacity:.3;transform:scale(1.04) rotate(-1deg)}to{opacity:1;transform:scale(1) rotate(0deg)}}
+ .settings-dialog[open]:not(.tl-tree){animation:tl-unfold .16s ease-out}
+ .dock-controls .bank:not(:disabled){animation:tl-ring .48s ease-out}
+ .dock-controls button{transition:background-color .13s,color .13s,border-color .13s}
+}
+@media(max-width:375px){
+ .hud>div,body[data-shift] .hud>div{padding-inline:.28rem;min-width:0}
+ .hud span,body[data-shift] .hud span{font-size:.52rem;letter-spacing:.02em}
+ .hud strong{font-size:.94rem}
+}
+/* Give the working instruments the phone's safe width. Reserve two lines for
+   a dent or tow warning so the pause button and digits don't jump on impact. */
+@media(max-width:480px),(max-width:780px) and (max-height:480px){
+ .hud{left:max(.38rem,env(safe-area-inset-left));right:max(.38rem,env(safe-area-inset-right));
+  transform:none;max-width:480px;margin-inline:auto;display:grid;align-items:stretch;
+  grid-template-columns:repeat(4,minmax(0,1fr)) 44px;}
+ body[data-shift] .hud{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.12fr) minmax(0,.88fr) 44px}
+ .hud>div,body[data-shift] .hud>div,body[data-shift] .hud #shiftMeter,body[data-shift] .hud .hull{min-width:0;padding:.25rem .15rem .27rem;text-align:center;}
+ .hud div>span,body[data-shift] .hud div>span,.hud #hullLabel[data-impact],.hud #towLabel[data-impact]{display:flex;align-items:flex-end;justify-content:center;
+  height:2.15em;white-space:normal;word-spacing:-.15em;
+  font-size:clamp(.625rem,2.5vw,.69rem);letter-spacing:0;line-height:1;}
+ .hud strong{margin-top:.16rem;font-size:clamp(.875rem,3.65vw,1.05rem)}
+ #pauseWatch{width:44px;justify-self:stretch}
+ .chart-notice{bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 82px)}
+ body[data-deck-action] .chart-notice{bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 102px)}
+ .sling-status{top:max(4.1rem,calc(env(safe-area-inset-top) + 3.65rem))}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes tl-departure-slip{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}
+#pauseWatch b{display:block;font:700 .54rem/1 ui-monospace,monospace;margin-top:.19rem;color:var(--paper)}
+
+/* ==========================================================================
+   Harbour office: the main menu and the voyage receipt, version 1.
+   One cream panel beside the live chart. Top to bottom: who you sail for,
+   purse and record, harbour cards, the orders for this voyage, and the
+   actions, which stay pinned at the bottom. On a phone held upright it
+   becomes a bottom sheet under the chart. Every id the game script uses
+   (sheet, sheetKicker, sheetTitle, purse, launch, ...) is kept.
+   ========================================================================== */
+body:not([data-voyage="active"]) #game{
+ --office-w:clamp(21.5rem,31vw,27rem);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--office-w);grid-template-rows:minmax(0,1fr);
+ background:#153d3b;
+}
+body:not([data-voyage="active"]) .chart{position:relative;inset:auto;min-width:0;min-height:0;overflow:hidden}
+body:not([data-voyage="active"]) .mast{right:calc(var(--office-w) + max(.75rem,env(safe-area-inset-right)))}
+
+#sheet.office{
+ --o-paper:#f2e9d2;--o-card:#fbf6e8;--o-ink:#173b3a;--o-muted:#5b6e64;--o-rule:#cdbf9c;
+ --o-seal:#9a3a22;--o-seal-dark:#7c2d18;--o-focus:#1f5f6b;
+ position:relative;z-index:3;min-width:0;min-height:0;
+ display:grid;grid-template-rows:minmax(0,1fr) auto;
+ color:var(--o-ink);color-scheme:light;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:
+  linear-gradient(90deg,#00000014,transparent 7px),
+  repeating-linear-gradient(0deg,transparent 0 31px,#8a7a5212 31px 32px),
+  var(--o-paper);
+ border-left:1px solid #0c2a2b;box-shadow:-10px 0 28px #021c1f66;
+}
+.office-body{
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9bab98 transparent;
+ display:flex;flex-direction:column;gap:1.15rem;
+ padding:max(1.6rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) 1.2rem 1.6rem;
+}
+
+/* Masthead */
+.office-head{display:grid;gap:.5rem}
+.office-kicker{
+ display:flex;align-items:center;gap:.6rem;color:var(--o-seal);
+ font:800 .68rem/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;
+}
+.office-kicker::after{content:"";flex:1;height:1px;background:var(--o-rule)}
+.office-title{
+ margin:0;font:italic 900 clamp(3rem,4.9vw,4.4rem)/.92 Georgia,"Times New Roman",serif;letter-spacing:-.055em;
+ padding:.04em .08em .1em 0;overflow-wrap:anywhere;color:var(--o-ink);
+}
+body:is([data-shift],[data-voyage="result"]) .office-title{font-size:clamp(2.2rem,3.6vw,3.1rem);letter-spacing:-.04em;text-wrap:balance}
+.office-tag{margin:0;color:var(--o-muted);font-size:.93rem;max-width:34ch}
+body[data-voyage="result"] .office-tag{display:none}
+
+/* Purse and record, like two boxes on a ledger page */
+.office-ledger{display:grid;grid-template-columns:1fr 1fr;margin:0;border-block:1px solid var(--o-rule)}
+.office-ledger>div{display:grid;align-content:start;gap:.15rem;padding:.65rem 0 .7rem}
+.office-ledger>div+div{padding-left:1rem;border-left:1px solid var(--o-rule)}
+.office-ledger dt{color:var(--o-muted);font:700 .64rem/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.11em;text-transform:uppercase}
+.office-ledger dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem}
+.office-ledger strong{font:800 1.55rem/1.1 ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--o-ink)}
+#runCredit{color:var(--o-seal);font:700 .74rem/1.3 ui-monospace,"Cascadia Mono",Consolas,monospace}
+#runCredit:empty{display:none}
+
+/* Section labels */
+.office-label{
+ margin:0 0 .5rem;color:var(--o-muted);
+ font:800 .66rem/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;
+}
+.office-label .when-result{display:none}
+body[data-voyage="result"] .office-label .when-result{display:inline}
+body[data-voyage="result"] .office-label .when-menu{display:none}
+
+/* Harbour cards (built from the hidden select by towline-office-1.js) */
+.harbour-picker{margin:0}
+.harbour-picker.has-cards select{display:none}
+.harbour-picker select{width:100%;min-height:44px;font:700 .85rem ui-monospace,monospace;color:var(--o-ink);background:var(--o-card);border:1px solid var(--o-rule);padding:0 .5rem}
+body[data-voyage="result"] .harbour-picker{display:none}
+.harbour-cards{display:grid;gap:.8rem}
+.harbour-group-label{margin:0 0 .4rem;color:var(--o-ink);font:700 .8rem/1.2 Georgia,serif;font-style:italic}
+.harbour-group-label span{color:var(--o-muted);font:600 .66rem ui-monospace,"Cascadia Mono",Consolas,monospace;font-style:normal;letter-spacing:.06em;margin-left:.35rem}
+.harbour-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+#sheet .harbour-card{
+ position:relative;display:grid;align-content:center;gap:.18rem;min-height:3.5rem;margin:0;
+ padding:.55rem 1.9rem .55rem .7rem;text-align:left;cursor:pointer;
+ color:var(--o-ink);background:var(--o-card);border:1px solid var(--o-rule);border-radius:6px;
+ font:inherit;box-shadow:0 1px 0 #d9ccaa;
+ transition:border-color .12s,background-color .12s,box-shadow .12s;
+}
+.harbour-card strong{font:700 .95rem/1.15 Georgia,"Times New Roman",serif}
+.harbour-card small{color:var(--o-muted);font:600 .64rem/1.25 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.03em}
+.harbour-card::after{
+ content:"";position:absolute;top:50%;right:.7rem;width:.8rem;height:.8rem;margin-top:-.4rem;
+ border:1.5px solid #a99c79;border-radius:50%;background:transparent;
+}
+#sheet .harbour-card[aria-checked="true"]{border-color:var(--o-seal);background:#fffaf0;box-shadow:inset 0 0 0 1px var(--o-seal),0 1px 0 #d9ccaa}
+.harbour-card[aria-checked="true"]::after{border-color:var(--o-seal);background:radial-gradient(circle,var(--o-seal) 0 45%,transparent 50%)}
+#sheet .harbour-card[aria-disabled="true"]{cursor:not-allowed;background:transparent;border-style:dashed;box-shadow:none;color:#6f7d72}
+.harbour-card[aria-disabled="true"] strong{font-weight:400}
+.harbour-card[aria-disabled="true"]::after{
+ border:0;border-radius:0;width:.7rem;height:.8rem;background:#8f9a8c;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M3 7V5a4 4 0 0 1 8 0v2h1.5v9h-11V7Zm2 0h4V5a2 2 0 0 0-4 0Z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M3 7V5a4 4 0 0 1 8 0v2h1.5v9h-11V7Zm2 0h4V5a2 2 0 0 0-4 0Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media(hover:hover){#sheet .harbour-card:not([aria-disabled="true"]):not([aria-checked="true"]):hover{border-color:#8f8664;background:#fffaf0}}
+
+/* Orders for this voyage, or the log after it */
+.harbour-brief{margin:0}
+.office-orders{display:grid;gap:.55rem}
+#sheetCopy{margin:0;font-size:.95rem;line-height:1.5;max-width:44ch}
+.office-orders .contract-note{
+ margin:0;padding:.45rem .65rem;font-size:.86rem;line-height:1.4;color:#2c4a42;
+ background:#e9dfc3;border-left:3px solid var(--o-seal);border-radius:0 4px 4px 0;
+}
+
+/* Actions, pinned to the bottom of the panel */
+.office-actions{
+ display:grid;gap:.5rem;
+ padding:.85rem max(1.6rem,env(safe-area-inset-right)) max(1.1rem,env(safe-area-inset-bottom)) 1.6rem;
+ border-top:1px solid var(--o-rule);background:#ece1c5;
+}
+#sheet #launch{
+ display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;min-height:3.4rem;margin:0;
+ padding:0 1.15rem;border-radius:6px;cursor:pointer;
+ color:#fff6df;background:var(--o-seal);border:1px solid var(--o-seal-dark);
+ box-shadow:inset 0 0 0 2px var(--o-seal),inset 0 0 0 3px #dc9a76,0 2px 0 var(--o-seal-dark);
+ font:800 .92rem/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:left;
+ transition:background-color .12s,transform .08s;
+}
+#sheet #launch::after{
+ content:"";flex:none;width:1.3rem;height:.75rem;background:currentColor;
+ clip-path:polygon(0 42%,72% 42%,56% 10%,66% 0,100% 50%,66% 100%,56% 90%,72% 58%,0 58%);
+}
+.office-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:.45rem}
+#sheet .office-row button{
+ display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;margin:0;padding:0 .55rem;border-radius:6px;cursor:pointer;
+ color:var(--o-ink);background:var(--o-card);border:1px solid #b5a982;
+ font:700 .74rem/1.1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.03em;white-space:nowrap;
+ transition:background-color .12s,border-color .12s,color .12s;
+}
+.office-row svg{flex:none;width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body:not([data-shift]) #sheet #surveyChart{display:none}
+body:not([data-voyage="result"]) #sheet #backHarbour{display:none}
+#sheet :is(button,select):focus-visible{outline:3px solid var(--o-focus);outline-offset:2px}
+@media(hover:hover){
+ #sheet #launch:hover{background:var(--o-seal-dark);box-shadow:inset 0 0 0 2px var(--o-seal-dark),inset 0 0 0 3px #dc9a76,0 2px 0 #5e2010}
+ #sheet .office-row button:hover{background:var(--o-ink);border-color:var(--o-ink);color:#f6edd5}
+}
+#sheet #launch:active{transform:translateY(1px)}
+#sheet .office-row button:active{filter:brightness(.92)}
+
+/* Phone held upright: chart on top, the office as a bottom sheet */
+@media(orientation:portrait) and (max-width:760px){
+ body:not([data-voyage="active"]) #game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(8rem,1fr) auto}
+ body:not([data-voyage="active"]) .mast{right:max(.65rem,env(safe-area-inset-right))}
+ #sheet.office{max-height:64dvh;border-left:0;border-top:1px solid #0c2a2b;border-radius:14px 14px 0 0;box-shadow:0 -10px 26px #021c1f66;
+  background:repeating-linear-gradient(0deg,transparent 0 31px,#8a7a5212 31px 32px),var(--o-paper)}
+ .office-body{gap:.85rem;padding:1.1rem max(1.1rem,env(safe-area-inset-right)) .9rem max(1.1rem,env(safe-area-inset-left))}
+ .office-title{font-size:clamp(2.3rem,11vw,3rem)}
+ body:is([data-shift],[data-voyage="result"]) .office-title{font-size:clamp(1.8rem,8vw,2.3rem)}
+ .office-tag{font-size:.86rem}
+ .office-ledger strong{font-size:1.3rem}
+ .harbour-list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(9.4rem,46%);overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:.25rem;scrollbar-width:thin}
+ #sheet .harbour-card{scroll-snap-align:start}
+ .office-actions{padding:.7rem max(1.1rem,env(safe-area-inset-right)) max(.8rem,env(safe-area-inset-bottom)) max(1.1rem,env(safe-area-inset-left))}
+ #sheet #launch{min-height:3.1rem}
+}
+/* Short landscape phones */
+@media(orientation:landscape) and (max-height:520px){
+ body:not([data-voyage="active"]) #game{--office-w:min(25rem,48vw)}
+ .office-body{gap:.7rem;padding:max(.8rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .7rem 1rem}
+ .office-title{font-size:2.3rem}
+ body:is([data-shift],[data-voyage="result"]) .office-title{font-size:1.8rem}
+ .office-tag{display:none}
+ .office-ledger>div{padding-block:.4rem}
+ .office-ledger strong{font-size:1.15rem}
+ #sheet .harbour-card{min-height:2.9rem;padding-block:.4rem}
+ .office-actions{gap:.4rem;padding:.55rem max(1rem,env(safe-area-inset-right)) max(.6rem,env(safe-area-inset-bottom)) 1rem}
+ #sheet #launch{min-height:2.8rem}
+ #sheet .office-row button{min-height:2.5rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes office-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #sheet.office:not([hidden]) .office-body>*{animation:office-in .28s cubic-bezier(.2,.8,.25,1) backwards}
+ #sheet.office:not([hidden]) .office-body>:nth-child(2){animation-delay:.04s}
+ #sheet.office:not([hidden]) .office-body>:nth-child(3){animation-delay:.08s}
+ #sheet.office:not([hidden]) .office-body>:nth-child(4){animation-delay:.12s}
+}
+@media(forced-colors:active){
+ #sheet .harbour-card[aria-checked="true"]{outline:3px solid Highlight}
+ #sheet #launch{border:2px solid ButtonText}
+}
