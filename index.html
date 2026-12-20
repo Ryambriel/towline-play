@@ -13,14 +13,16 @@
 <link rel="stylesheet" href="towline-harbour-office-2.css">
 <script defer src="engine-harbour-restore-1.js"></script>
 <link rel="stylesheet" href="skills-workshop-mastery-1.css">
-<script defer src="skills-workshop-mastery-1.js"></script>
+<script defer src="skills-workshop-first-watch-1.js"></script>
 <script defer src="towline-save-guard-1.js"></script>
-<script defer src="play-mastery-1.js"></script>
+<link rel="stylesheet" href="first-watch-1.css">
+<script defer src="first-watch-1.js"></script>
+<script defer src="play-first-watch-1.js"></script>
 <script defer src="towline-office-2.js"></script>
 <link rel="stylesheet" href="fairwind-3.css">
 <script defer src="fairwind-scene-3.js"></script>
-<script defer src="fairwind-workshop-2.js"></script>
-<link rel="stylesheet" href="harbour-workshop-2.css">
+<script defer src="fairwind-workshop-first-watch-1.js"></script>
+<link rel="stylesheet" href="harbour-workshop-first-watch-1.css">
 <link rel="stylesheet" href="towline-clear-landing-1.css">
 <link rel="stylesheet" href="watch-controls-1.css">
 <link rel="stylesheet" href="tow-value-breakdown-1.css">
@@ -110,6 +112,10 @@
       <section id="brief" class="harbour-brief" aria-labelledby="briefHeading">
         <h3 id="briefHeading" class="office-label"><span class="when-menu">Orders</span><span class="when-result">Voyage log</span></h3>
         <div class="office-orders" role="region" aria-labelledby="briefHeading" tabindex="-1">
+          <div id="mapUnlockNotice" role="status" aria-atomic="true" hidden>
+            <strong id="mapUnlockHeading"></strong>
+            <span id="mapUnlockNames"></span>
+          </div>
           <p id="sheetCopy">Hook freight by sailing alongside it. Bank inside the dashed dock circle before the tide turns. Take wide turns around rocks. Bank both brass bells for a $45 bonus.</p>
           <p id="markSlip" class="contract-note" role="status" hidden></p>
           <p id="contractNote" class="contract-note" hidden></p>
@@ -207,6 +213,12 @@
     <button type="button" id="startWarp" class="yard-start" hidden>Warp to buoy</button>
     <p id="yardBenchNote" hidden></p><button type="button" id="startBench" class="yard-start" hidden>Work the bench</button>
   </details>
+  <details class="watch-rigging">
+    <summary>Next voyage: <span id="watchFittedPath">Shared Basics</span></summary>
+    <label for="watchPathChoice">Choose a skill path</label>
+    <select id="watchPathChoice" aria-describedby="watchPathHint"><option disabled value="">Choose a path</option></select>
+    <p id="watchPathHint">Free to switch. Your ranks stay yours. The new path takes effect on your next voyage.</p>
+  </details>
   <div class="watch-actions"><button id="resumeWatch" type="button" class="primary">Back to the helm</button>
     <button id="askExitWatch" type="button" class="quiet">Main menu</button></div>
   </div>
@@ -277,6 +289,7 @@
   <p id="settingsCopy">Start over with an empty purse, no equipment, and fresh records. This also resets harbour contracts. Your sound setting won’t change.</p>
   <div class="settings-actions" id="settingsActions">
 
+    <button type="button" id="replayFirstWatch">Replay tutorial at Gale Point</button>
     <button type="button" id="requestRestart">Full restart</button>
   </div>
   <div class="settings-actions" id="restartActions" hidden>
